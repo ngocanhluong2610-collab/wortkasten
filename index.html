@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-08796b7857bb">
+<meta name="wk-version" content="wk-0b2b17cc2d61">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -1083,6 +1083,761 @@ die Hochzeit, -en|đám cưới|Wir gratulieren zur Hochzeit.|Chúng tôi chúc 
 
 /* grammar note for every practice sentence ("German sentence|note"), shown after checking, offline.
    {X} expands to a shared rule from NOTE_MACROS. Source: notes/notes-*.txt */
+/*SYN-BEGIN*/const SYN_TXT = `
+ansehen|xem, nhìn, ngắm, xem xét, coi
+das Bild, -er|hình, hình ảnh, ảnh, bức tranh, bức ảnh, tấm ảnh, tranh
+hören|nghe, nghe thấy, lắng nghe
+noch einmal|lần nữa, thêm lần nữa, lại lần nữa, một lần nữa, lại
+ankreuzen|đánh dấu, đánh dấu x, gạch chéo, tích, đánh chéo
+zuordnen|ghép, nối, xếp, sắp xếp, ghép cặp, ghép đôi, phân loại
+ergänzen|bổ sung, điền, điền vào, thêm, thêm vào, hoàn thành
+machen|làm, thực hiện
+der Kurs, -e|lớp, lớp học, khóa, khóa học
+sprechen|nói, nói chuyện
+lesen|đọc
+das Gespräch, -e|cuộc hội thoại, hội thoại, cuộc nói chuyện, cuộc trò chuyện, đoạn hội thoại, đối thoại, cuộc đối thoại, trò chuyện
+spielen|chơi, đóng vai, diễn
+suchen|tìm, tìm kiếm
+zeigen|chỉ, chỉ ra, cho xem, cho thấy, trình bày
+fragen|hỏi
+markieren|đánh dấu, tô, tô màu, gạch chân
+die Frage, -n|câu hỏi
+nachsprechen|nói theo, nhắc lại, lặp lại, đọc theo, nói lại
+raten|đoán, phỏng đoán
+das Wort, "-er|từ, chữ, từ ngữ, từ vựng
+die Lektion, -en|bài, bài học, chương
+meinen|nghĩ, cho rằng, cho là, nghĩ rằng, có ý kiến, ý kiến
+sagen|nói
+notieren|ghi, ghi lại, ghi chép, ghi chú
+vergleichen|so sánh
+schreiben|viết
+variieren|thay đổi, biến đổi
+erzählen|kể, kể lại, kể chuyện
+arbeiten|làm việc, làm
+zeichnen|vẽ
+verbinden|nối, kết nối, liên kết
+die Antwort, -en|trả lời, câu trả lời, lời đáp, đáp án
+ich|tôi, tớ, mình
+heißen|tên là, có tên là, gọi là
+der Name, -n|tên, họ tên
+kommen|đến, tới, đến từ
+Deutschland|đức, nước đức
+(das) Deutsch|tiếng đức
+und|và, với
+ein bisschen|một chút, một ít, chút ít, chút, hơi
+Guten Tag|xin chào, chào, chào ban ngày
+hallo|xin chào, chào
+Auf Wiedersehen|tạm biệt, hẹn gặp lại, chào tạm biệt
+tschüs|tạm biệt, chào nhé, bye
+der Herr, -en|ông, ngài, quý ông
+das Kind, -er|trẻ em, trẻ con, trẻ nhỏ, đứa trẻ, đứa bé, em bé, con nít, con cái, đứa con, con, trẻ
+Guten Abend|chào buổi tối
+die Dame, -n|quý bà, bà, quý cô
+willkommen|chào mừng, hoan nghênh
+Guten Morgen|chào buổi sáng
+die Frau, -en|phụ nữ, người phụ nữ, đàn bà, bà, vợ
+danke|cảm ơn, cám ơn
+Gute Nacht|chúc ngủ ngon, ngủ ngon
+der Papa, -s|bố, ba, cha
+sein|là, thì, ở
+die Entschuldigung, -en|xin lỗi, lời xin lỗi
+wie|như thế nào, thế nào, ra sao, làm sao, bằng cách nào, như
+Sie|ngài, ông, bà, anh, chị, quý vị
+wer|ai, người nào
+ja / nein|vâng, có, đúng, dạ, ừ, phải / không, không phải
+woher|từ đâu, đến từ đâu, ở đâu đến
+aus|từ
+du|bạn, cậu, em, anh, chị, mày
+die Schweiz|thụy sĩ, nước thụy sĩ
+interessant|thú vị, hay, hấp dẫn
+die Sprache, -n|ngôn ngữ, tiếng
+der Buchstabe, -n|chữ cái, chữ, ký tự, kí tự
+buchstabieren|đánh vần
+die Firma, Firmen|công ty, hãng, doanh nghiệp
+die Visitenkarte, -n|danh thiếp, card visit
+der Vorname, -n|tên, tên gọi, tên riêng, tên chính
+der Familienname, -n|họ, tên họ
+die Straße, -n|đường, đường phố, phố, con đường
+die Stadt, "-e|thành phố, thành thị
+das Land, "-er|đất nước, quốc gia, nước, nông thôn
+die Fremdsprache, -n|ngoại ngữ, tiếng nước ngoài
+die Postleitzahl, -en|mã bưu điện, mã bưu chính, mã zip
+lernen|học, học tập
+der Park, -s|công viên
+die Pause, -n|giải lao, nghỉ giải lao, giờ giải lao, giờ nghỉ, nghỉ
+die Familie, -n|gia đình
+der Vater, "-|bố, ba, cha
+die Mutter, "-|mẹ, má
+die Eltern (Pl.)|bố mẹ, cha mẹ, ba mẹ, ba má, phụ huynh
+die Großeltern (Pl.)|ông bà
+der Bruder, "-|anh trai, em trai, anh em trai, anh, em
+die Schwester, -n|chị gái, em gái, chị em gái, chị, em
+die Geschwister (Pl.)|anh chị em, anh chị em ruột
+das Jahr, -e|năm, tuổi
+leben|sống
+der Enkel, - / die Enkelin, -nen|cháu trai, cháu / cháu gái, cháu
+die Tochter, "- / der Sohn, "-e|con gái / con trai
+die Oma, -s / der Opa, -s|bà, bà nội, bà ngoại / ông, ông nội, ông ngoại
+der Mann, "-er / die Frau, -en|chồng, đàn ông, người đàn ông / vợ, phụ nữ, người phụ nữ, đàn bà
+der Ehemann / die Ehefrau|chồng / vợ
+mein- / dein- / Ihr-|của tôi, của mình / của bạn, của cậu / của ngài, của ông, của bà, của anh, của chị
+falsch|sai, không đúng
+zusammen|cùng nhau, cùng
+geschieden|ly hôn, ly dị, đã ly hôn, đã ly dị
+wohnen|sống, ở, cư trú, sinh sống
+jetzt|bây giờ, hiện giờ, giờ, hiện tại, lúc này
+die Zahl, -en|số, con số
+der Wohnort, -e|nơi ở, chỗ ở, nơi cư trú, nơi sinh sống
+der Geburtsort, -e|nơi sinh, quê
+der Familienstand (Sg.)|tình trạng hôn nhân, tình trạng gia đình
+verheiratet / ledig / verwitwet|đã kết hôn, đã cưới, có gia đình, kết hôn / độc thân, chưa kết hôn, chưa vợ, chưa chồng / góa, góa vợ, góa chồng, góa bụa
+geboren|sinh ra, được sinh ra, sinh
+das Alter, -|tuổi, tuổi tác
+der Norden / Osten / Süden / Westen|bắc, phía bắc, miền bắc, phương bắc / đông, phía đông, miền đông, phương đông / nam, phía nam, miền nam, phương nam / tây, phía tây, miền tây, phương tây
+die Hauptstadt, "-e|thủ đô
+die Banane, -n|chuối, quả chuối
+die Butter (Sg.)|bơ
+das Ei, -er|trứng, quả trứng, trứng gà, hột gà
+das Mehl (Sg.)|bột mì, bột
+die Milch (Sg.)|sữa
+der Zucker (Sg.)|đường
+der Pfannkuchen, -|bánh kếp, bánh rán, bánh crepe
+die Schokolade (Sg.)|sô cô la, socola, chocolate, sôcôla
+brauchen|cần, cần đến
+kaufen|mua
+der Hunger (Sg.)|đói, cơn đói, sự đói
+der Euro / Cent|euro, đồng euro / cent, xu
+das Fleisch (Sg.)|thịt
+das Bier (Sg.)|bia
+der Käse (Sg.)|phô mai, pho mát, phó mát
+das Salz (Sg.) / der Pfeffer (Sg.)|muối / tiêu, hạt tiêu, hồ tiêu
+der Tee, -s / der Kaffee, -s|trà, chè / cà phê, cafe
+das Brot, -e / das Brötchen, -|bánh mì, bánh mì lớn / bánh mì nhỏ, bánh mì tròn
+der Wein, -e / das Mineralwasser|rượu vang, vang, rượu / nước khoáng, nước suối
+der Reis (Sg.) / der Fisch, -e|gạo, cơm / cá
+der Apfel, "- / die Birne, -n|táo, quả táo / lê, quả lê
+die Orange, -n / die Tomate, -n|cam, quả cam / cà chua, quả cà chua
+die Kartoffel, -n / die Zwiebel, -n|khoai tây / hành, hành tây, củ hành
+der Preis, -e|giá, giá cả, giá tiền
+das Sonderangebot, -e|khuyến mãi, hàng khuyến mãi, giảm giá, hàng giảm giá, ưu đãi, ưu đãi đặc biệt
+das Lebensmittel, -|thực phẩm, đồ ăn, lương thực
+wie viel / kosten|bao nhiêu / giá, có giá, có giá là, tốn, trị giá
+das Kilo / Gramm / Pfund|ki lô, kilô, kilogam, kilogram, kg, cân, ký, kí / gam, gram / pound, nửa cân, nửa ký, 500 gam
+die Flasche, -n / die Dose, -n|chai / hộp, lon
+der Verkäufer, - / die Kundin, -nen|người bán, người bán hàng, nhân viên bán hàng / khách hàng, khách
+das Obst (Sg.) / das Gemüse, -|trái cây, hoa quả / rau, rau củ, rau quả
+die Bäckerei, -en|tiệm bánh, tiệm bánh mì, hiệu bánh, hiệu bánh mì, lò bánh mì
+das Rezept, -e|công thức, công thức nấu ăn, đơn thuốc
+die Wohnung, -en|căn hộ, chung cư
+die Lampe, -n|đèn, cái đèn
+das Zimmer, -|phòng, căn phòng
+die Küche, -n / das Bad, "-er|bếp, nhà bếp, phòng bếp / phòng tắm, nhà tắm
+alt / neu|cũ, già / mới
+groß / klein|to, lớn, cao / nhỏ, bé, thấp
+hell / dunkel|sáng / tối
+teuer / billig|đắt, mắc / rẻ
+schön / hässlich|đẹp / xấu
+der Flur, -e / die Toilette, -n|hành lang, lối đi / nhà vệ sinh, toilet, wc, phòng vệ sinh
+der Balkon, -e / das Wohnzimmer|ban công / phòng khách
+das Haus, "-er|nhà, ngôi nhà, căn nhà
+hier / dort|ở đây, đây / ở đó, đó, ở kia, kia
+der Monat, -e / die Miete, -n|tháng / tiền thuê nhà, tiền nhà, tiền thuê
+schmal / breit|hẹp / rộng
+der Schrank, "-e / der Kühlschrank|tủ, tủ quần áo / tủ lạnh
+das Sofa, -s / der Tisch, -e|ghế sofa, sofa, ghế sô pha / bàn, cái bàn
+der Stuhl, "-e / das Bett, -en|ghế, ghế tựa / giường
+der Fernseher, - / die Dusche, -n|tivi, ti vi, ti-vi, vô tuyến, tv / vòi hoa sen, vòi sen, buồng tắm, chỗ tắm
+der Herd, -e / die Badewanne, -n|bếp, bếp nấu, bếp đun / bồn tắm
+der Teppich, -e / der Sessel, -|thảm, tấm thảm / ghế bành
+die Möbel (Pl.) / das Gerät, -e|đồ nội thất, đồ đạc / thiết bị, đồ dùng, máy móc, dụng cụ
+gefallen / finden|thích, làm hài lòng, vừa ý / thấy, cảm thấy, tìm thấy
+die Farbe, -n|màu, màu sắc
+schwarz / grau / weiß / grün / rot|đen, màu đen / xám, màu xám / trắng, màu trắng / xanh lá, xanh lá cây, màu xanh lá, xanh lục / đỏ, màu đỏ
+braun / blau / gelb|nâu, màu nâu / xanh dương, xanh lam, xanh da trời, xanh nước biển / vàng, màu vàng
+hell- / dunkel- (+ Farbe)|sáng, nhạt / tối, đậm, sẫm
+die Anzeige, -n|quảng cáo, tin quảng cáo, tin rao vặt, rao vặt
+vermieten / verkaufen|cho thuê / bán
+möbliert|có đồ đạc, có nội thất, có sẵn nội thất, đầy đủ nội thất
+frühstücken|ăn sáng
+einkaufen / aufräumen|mua sắm, đi mua sắm, đi chợ, mua đồ / dọn dẹp, dọn, thu dọn
+aufstehen / anrufen|thức dậy, dậy, ngủ dậy / gọi điện, gọi, gọi điện thoại
+kochen / fernsehen|nấu ăn, nấu / xem tivi, xem ti vi, coi tivi, xem tv, coi tv, coi ti vi
+spazieren gehen|đi dạo, tản bộ, dạo bộ
+früh / spät|sớm / muộn, trễ
+die Uhr, -en|đồng hồ, giờ
+das Viertel, - / halb|một phần tư, mười lăm phút, 15 phút / một nửa, nửa, rưỡi, ba mươi phút, 30 phút
+vor / nach|trước, kém / sau, quá, hơn
+anfangen / enden|bắt đầu / kết thúc, hết
+Montag / Dienstag / Mittwoch|thứ hai, thứ 2 / thứ ba, thứ 3 / thứ tư, thứ 4
+Donnerstag / Freitag|thứ năm, thứ 5 / thứ sáu, thứ 6
+Samstag / Sonntag|thứ bảy, thứ 7 / chủ nhật
+das Wochenende, -n|cuối tuần
+der Morgen / Vormittag / Mittag|buổi sáng, sáng / giữa buổi sáng, buổi sáng, sáng, trước trưa / buổi trưa, trưa
+der Nachmittag / Abend / die Nacht|buổi chiều, chiều / buổi tối, tối / ban đêm, đêm, buổi đêm
+geöffnet / geschlossen|mở cửa, mở / đóng cửa, đóng
+öffnen / schließen|mở, mở ra / đóng, đóng lại
+der Termin, -e|cuộc hẹn, lịch hẹn, hẹn, buổi hẹn
+die Kita / der Kindergarten|nhà trẻ, mẫu giáo / trường mẫu giáo, mẫu giáo, mầm non, trường mầm non, nhà trẻ
+bringen / abholen|đưa, đưa đến, đưa đi, mang, mang đến / đón, đón về
+der Ausflug, "-e|chuyến dã ngoại, dã ngoại, chuyến đi chơi, đi chơi, chuyến tham quan
+wandern|đi bộ đường dài, đi bộ ngắm cảnh
+das Picknick, -s|dã ngoại, picnic, píc níc, buổi dã ngoại
+die Gitarre, -n (spielen)|ghi ta, ghi-ta, đàn ghi ta, guitar, đàn guitar
+das Wetter (Sg.)|thời tiết
+die Sonne (Sg.) / scheinen|mặt trời, nắng / chiếu sáng, chiếu, tỏa sáng
+der Regen / regnen|mưa, cơn mưa / mưa, trời mưa
+die Wolke, -n / bewölkt|mây, đám mây / nhiều mây, có mây
+der Schnee / schneien|tuyết / tuyết rơi, có tuyết
+der Wind, -e / windig|gió, cơn gió / có gió, nhiều gió, lộng gió
+der Grad / die Temperatur, -en|độ / nhiệt độ
+warm / kalt / heiß|ấm, ấm áp / lạnh / nóng
+der Sommer / Frühling / Herbst / Winter|hè, mùa hè, mùa hạ, hạ / xuân, mùa xuân / thu, mùa thu / đông, mùa đông
+die Speisekarte, -n|thực đơn, menu
+die Pommes frites (Pl.)|khoai tây chiên, khoai chiên
+der Salat, -e / das Getränk, -e|salad, xà lách, rau trộn, sa lát / đồ uống, thức uống, nước uống
+tanzen / schwimmen|nhảy, khiêu vũ, múa / bơi, bơi lội
+treffen / grillen|gặp, gặp gỡ / nướng, nướng thịt, nướng bbq
+das Fahrrad, "-er (fahren)|xe đạp, đi xe đạp
+die Freizeit (Sg.) / das Hobby, -s|thời gian rảnh, thời gian rỗi, lúc rảnh, giờ rảnh / sở thích, thú vui
+können|có thể, biết
+krank|ốm, bệnh, bị ốm, bị bệnh
+der Arzt, "-e / die Ärztin, -nen|bác sĩ, bác sỹ, thầy thuốc
+backen / singen|nướng bánh, làm bánh, nướng / hát, ca hát
+reiten / malen|cưỡi ngựa / vẽ, vẽ tranh
+das Klavier, -e (spielen)|piano, dương cầm, đàn piano
+der Ski, -er (fahren) / Tennis|trượt tuyết, ván trượt tuyết, ski / tennis, quần vợt
+wollen|muốn
+das Frühstück, -e / fertig|bữa sáng, ăn sáng / xong, xong xuôi, hoàn thành, sẵn sàng
+der Test, -s / die Mathematik|bài kiểm tra, kiểm tra, bài thi / môn toán, toán, toán học
+pünktlich|đúng giờ
+schmecken|ngon, có vị, ăn ngon
+das Lied, -er / üben|bài hát / luyện tập, tập, luyện, ôn luyện
+die Übung, -en / der Text, -e|bài tập / văn bản, bài văn, bài đọc, đoạn văn
+der Brief, -e / das Diktat, -e|thư, lá thư, bức thư / chính tả, bài chính tả
+das Buch, "-er|sách, cuốn sách, quyển sách
+die Grundschule, -n|tiểu học, trường tiểu học, trường cấp một, cấp 1
+das Schwimmbad, "-er|bể bơi, hồ bơi
+der Eintritt (Sg.)|vé vào cửa, vé vào, phí vào cửa, vào cửa, sự vào cửa
+losfahren / zurückkommen|khởi hành, xuất phát, lên đường / quay lại, quay về, trở về, trở lại
+der Unterricht (Sg.)|giờ học, tiết học, buổi học
+die Geschichte, -n|câu chuyện, chuyện, lịch sử
+das Krankenhaus, "-er|bệnh viện, nhà thương
+das Interview, -s|phỏng vấn, cuộc phỏng vấn
+die Zeitung, -en|báo, tờ báo, báo giấy
+das Fernsehen (Sg.)|truyền hình, tivi, ti vi, tv
+die Ausbildung, -en|đào tạo, học nghề, đào tạo nghề
+der Chef, -s / die Chefin, -nen|sếp, ông chủ, bà chủ, giám đốc, người đứng đầu, thủ trưởng
+der Patient, -en / die Patientin, -nen|bệnh nhân, người bệnh
+der Hausmeister, - / die Hausmeisterin, -nen|người quản lý tòa nhà, quản lý tòa nhà, người trông coi tòa nhà, người quản lý kỹ thuật
+der Journalist, -en / die Journalistin, -nen|nhà báo, phóng viên, ký giả
+das Thema, Themen|chủ đề, đề tài
+eigen-|riêng, của riêng, của mình, của bản thân
+der Mechatroniker, - / die Mechatronikerin, -nen|thợ cơ điện, thợ cơ điện tử, kỹ thuật viên cơ điện tử
+der Hausmann, "-er / die Hausfrau, -en|nội trợ, người nội trợ, bà nội trợ, ông nội trợ
+der Polizist, -en / die Polizistin, -nen|cảnh sát, công an, cảnh sát viên
+der Krankenpfleger, -|y tá, điều dưỡng, điều dưỡng viên, y tá nam
+die Krankenschwester, -n|y tá, điều dưỡng, điều dưỡng viên, nữ y tá
+beruflich|nghề nghiệp, về nghề nghiệp, về công việc, liên quan đến công việc
+der Schüler, - / die Schülerin, -nen|học sinh, học trò
+der Student, -en / die Studentin, -nen|sinh viên
+studieren (hat studiert)|học đại học, nghiên cứu
+der Job, -s|công việc, việc làm, việc
+die Stelle, -n|chỗ làm, chỗ, vị trí, vị trí việc làm, chỗ làm việc
+selbstständig|tự làm chủ, tự kinh doanh, độc lập, tự lập
+berufstätig|đi làm, có việc làm, đang đi làm, đang làm việc, có nghề nghiệp
+arbeitslos|thất nghiệp
+zurzeit|hiện nay, hiện tại, lúc này, bây giờ
+der Taxifahrer, - / die Taxifahrerin, -nen|tài xế taxi, lái xe taxi, người lái taxi
+dauern (hat gedauert)|kéo dài, mất
+seit|từ, từ khi, kể từ
+die Bewerbung, -en|ứng tuyển, sự ứng tuyển, đơn xin việc, hồ sơ xin việc, đơn ứng tuyển, hồ sơ ứng tuyển
+das Praktikum, Praktika|thực tập, kỳ thực tập
+die Abteilung, -en|phòng, ban, bộ phận, phòng ban
+der Leiter, - / die Leiterin, -nen|trưởng phòng, người lãnh đạo, lãnh đạo, trưởng, người đứng đầu, quản lý
+geehrt|kính gửi, kính thưa, trân trọng, kính trọng
+die Wirtschaft (Sg.)|kinh tế, nền kinh tế
+das Diplom, -e|bằng, bằng cấp, bằng tốt nghiệp
+gerade|vừa, vừa mới, đang, ngay lúc này
+das Büro, -s|văn phòng
+die Information, -en|thông tin
+der Gruß, "-e|lời chào, chào
+heiraten (hat geheiratet)|kết hôn, cưới, lấy vợ, lấy chồng
+eigentlich|thực ra, thật ra, vốn dĩ, thực tế
+später|sau, sau này, sau đó, muộn hơn, lát nữa
+der Reiseführer, - / die Reiseführerin, -nen|hướng dẫn viên, hướng dẫn viên du lịch
+der Tourist, -en / die Touristin, -nen|khách du lịch, du khách
+zeigen (hat gezeigt)|chỉ, cho xem, giới thiệu
+die Berufserfahrung (Sg.)|kinh nghiệm, kinh nghiệm làm việc, kinh nghiệm nghề nghiệp
+das Café, -s|quán cà phê, quán cafe
+der Stress (Sg.)|căng thẳng, áp lực, stress
+manchmal|thỉnh thoảng, đôi khi, có khi, đôi lúc
+der Kellner, - / die Kellnerin, -nen|bồi bàn, phục vụ, nhân viên phục vụ, người phục vụ
+das Restaurant, -s|nhà hàng, quán ăn
+der Architekt, -en / die Architektin, -nen|kiến trúc sư
+der Koch, "-e / die Köchin, -nen|đầu bếp, bếp trưởng
+der Arbeiter, - / die Arbeiterin, -nen|công nhân, người lao động
+wenig|ít
+der Kollege, -n / die Kollegin, -nen|đồng nghiệp
+das Ausland (Sg.)|nước ngoài, ngoại quốc
+ander-|khác
+der Arbeitsplatz, "-e|nơi làm việc, chỗ làm việc, chỗ làm
+der Traum, "-e (Traum-)|giấc mơ, ước mơ, mơ ước, mơ
+tagsüber|ban ngày, vào ban ngày, trong ngày
+dreimal|ba lần, 3 lần
+bekommen (hat bekommen)|nhận, nhận được
+der Sekretär, -e / die Sekretärin, -nen|thư ký, thư kí
+die Universität, -en|đại học, trường đại học
+befristet|có thời hạn, có kỳ hạn, tạm thời
+die Vollzeit (Sg.)|toàn thời gian, full time
+die Teilzeit (Sg.)|bán thời gian, part time
+ganztags|cả ngày, toàn thời gian
+halbtags|nửa ngày, nửa buổi, bán thời gian
+vormittags|buổi sáng, các buổi sáng, vào buổi sáng, mỗi sáng
+nachmittags|buổi chiều, các buổi chiều, vào buổi chiều, mỗi chiều
+die Nachhilfe (Sg.)|dạy kèm, học thêm, phụ đạo, gia sư
+montags|thứ hai, các thứ hai, vào thứ hai, mỗi thứ hai, thứ 2, vào thứ 2, các thứ 2
+donnerstags|thứ năm, các thứ năm, vào thứ năm, mỗi thứ năm, thứ 5, vào thứ 5, các thứ 5
+Senioren (Pl.) / Senioren-|người cao tuổi, người già, người lớn tuổi
+die Aushilfe, -n|người làm thêm, nhân viên làm thêm, làm thêm, nhân viên thời vụ, sự giúp đỡ thêm
+dringend|gấp, khẩn cấp, cấp bách
+der Service (Sg.)|dịch vụ, phục vụ, sự phục vụ
+abends|buổi tối, các buổi tối, vào buổi tối, mỗi tối
+dienstags|thứ ba, các thứ ba, vào thứ ba, mỗi thứ ba, thứ 3, vào thứ 3, các thứ 3
+mittwochs|thứ tư, các thứ tư, vào thứ tư, mỗi thứ tư, thứ 4, vào thứ 4, các thứ 4
+freitags|thứ sáu, các thứ sáu, vào thứ sáu, mỗi thứ sáu, thứ 6, vào thứ 6, các thứ 6
+sonntags|chủ nhật, các chủ nhật, vào chủ nhật, mỗi chủ nhật
+zahlen (hat gezahlt)|trả tiền, thanh toán, trả
+pro|mỗi, trên
+die Stunde, -n|giờ, tiếng, tiếng đồng hồ
+die Nachfrage, -n|hỏi thông tin, hỏi lại, yêu cầu, nhu cầu
+frei|rảnh, trống, tự do, miễn phí
+jeweils|mỗi, mỗi lần, từng, tương ứng
+samstags|thứ bảy, các thứ bảy, vào thứ bảy, mỗi thứ bảy, thứ 7, vào thứ 7, các thứ 7
+der Führerschein, -e|bằng lái xe, bằng lái, giấy phép lái xe
+das Ticket, -s|vé
+das Amt, "-er|cơ quan, công sở, cơ quan nhà nước, sở
+gültig|có hiệu lực, có giá trị, còn hạn, hợp lệ
+mieten (hat gemietet)|thuê
+ausländisch|nước ngoài, ngoại quốc, của nước ngoài
+europäisch|châu âu, thuộc châu âu, của châu âu
+die Europäische Union (EU) (Sg.)|liên minh châu âu, eu
+jung|trẻ, trẻ tuổi
+die Fahrt, -en|chuyến đi, hành trình, chuyến xe
+die Fahrkarte, -n|vé, vé xe, vé tàu
+der Antrag, "-e|đơn, đơn xin, đơn đề nghị, tờ khai
+müssen, ich muss, du musst, er muss|phải, cần phải
+aus·füllen (hat ausgefüllt)|điền, điền vào, điền đơn
+der Ausweis, -e|chứng minh thư, căn cước, thẻ căn cước, cmnd, cccd, giấy tờ tùy thân
+mit·bringen (hat mitgebracht)|mang theo, đem theo, mang đến
+die Papiere (Pl.)|giấy tờ, hồ sơ
+unterschreiben (hat unterschrieben)|ký, ký tên, kí, kí tên
+bar|tiền mặt, bằng tiền mặt
+der Automat, -en|máy tự động, máy bán hàng tự động, máy bán vé
+funktionieren (hat funktioniert)|hoạt động, chạy, vận hành
+das Ziel, -e|mục tiêu, mục đích, đích, điểm đến
+wählen (hat gewählt)|chọn, lựa chọn, bầu, bầu cử
+der/die Erwachsene, -n|người lớn, người trưởng thành
+aus·wählen (hat ausgewählt)|chọn, lựa chọn, chọn lựa
+man|người ta
+zuerst|đầu tiên, trước tiên, trước hết
+danach|sau đó, rồi, tiếp theo
+dann|sau đó, rồi, tiếp theo, khi đó
+der Schluss (Sg.)|kết thúc, cuối cùng, phần cuối
+leise|nhỏ, khẽ, nhẹ nhàng, nhỏ tiếng, yên lặng
+erklären (hat erklärt)|giải thích
+laut|to, ồn, ồn ào, lớn tiếng, to tiếng
+aus·machen (hat ausgemacht)|tắt, hẹn
+zu·hören (hat zugehört)|lắng nghe, nghe
+auf·stehen (ist aufgestanden)|đứng dậy, thức dậy, dậy
+warten (hat gewartet)|đợi, chờ, chờ đợi
+die Gebühr, -en|phí, lệ phí
+die Kasse, -n|quầy thu ngân, thu ngân, quầy tính tiền, quầy thanh toán, két, két tiền, quỹ bảo hiểm
+lachen (hat gelacht)|cười
+der Moment, -e|lúc, chốc, lát, một lát, khoảnh khắc, lúc này, hiện tại
+beantragen (hat beantragt)|xin, làm đơn xin, nộp đơn, đề nghị cấp
+dürfen, ich darf, du darfst, er darf|được phép, được, có thể
+Achtung|chú ý, cẩn thận, lưu ý, coi chừng
+die Zigarette, -n|thuốc lá, điếu thuốc, điếu thuốc lá
+rauchen (hat geraucht)|hút thuốc, hút thuốc lá
+langsam|chậm, từ từ
+der Parkplatz, "-e|bãi đỗ xe, bãi đậu xe, chỗ đỗ xe, chỗ đậu xe
+parken (hat geparkt)|đỗ xe, đậu xe, đỗ, đậu
+erlaubt (sein)|được phép, được cho phép, cho phép
+verboten (sein)|bị cấm, cấm
+das Gepäck (Sg.)|hành lý, hành lí
+ab·geben, du gibst ab, er gibt ab (hat abgegeben)|gửi, ký gửi, nộp, giao, trao, từ bỏ
+mit·nehmen, du nimmst mit, er nimmt mit (hat mitgenommen)|mang theo, đem theo, cầm theo
+allein|một mình
+die Behörde, -n|cơ quan, cơ quan nhà nước, công sở, chính quyền
+die Person, -en|người, cá nhân
+der Geburtsname, -n|họ khai sinh, họ lúc khai sinh, họ lúc sinh
+das Geschlecht, -er|giới tính, giới
+der Ausländer, - / die Ausländerin, -nen|người nước ngoài, ngoại kiều
+getrennt (leben)|ly thân, sống ly thân, sống riêng
+männlich|nam, giống đực, nam giới
+weiblich|nữ, giống cái, nữ giới
+der/die Angehörige, -n|người thân, họ hàng, thân nhân
+bedeuten (hat bedeutet)|có nghĩa là, nghĩa là, có ý nghĩa
+wiederholen (hat wiederholt)|nhắc lại, lặp lại, ôn lại
+verstehen (hat verstanden)|hiểu
+die Sprachenschule, -n|trường ngoại ngữ, trường dạy ngoại ngữ, trường dạy tiếng, trung tâm ngoại ngữ
+besuchen (hat besucht)|thăm, đến thăm, ghé thăm, tham gia, đi học
+helfen (hat geholfen)|giúp, giúp đỡ
+die Auskunft, "-e|thông tin, chỉ dẫn, sự chỉ dẫn, quầy thông tin
+die Erlaubnis (Sg.)|giấy phép, sự cho phép, cho phép
+die Erklärung, -en|giải thích, lời giải thích, sự giải thích, bản khai, bản cam kết
+das Dokument, -e|tài liệu, văn bản, giấy tờ
+das Geld (Sg.)|tiền, tiền bạc
+genug|đủ
+das Einkommen, -|thu nhập
+die Reise, -n|chuyến đi, chuyến du lịch, du lịch, hành trình
+die Versicherung, -en|bảo hiểm
+die Botschaft, -en|đại sứ quán, thông điệp
+das Visum, Visa|thị thực, visa
+holen (hat geholt)|lấy, đi lấy, đón, gọi
+der Mitarbeiter, - / die Mitarbeiterin, -nen|nhân viên, cộng sự
+der Beamte, -n / die Beamtin, -nen|công chức, viên chức, cán bộ, cán bộ nhà nước
+verdienen (hat verdient)|kiếm, kiếm tiền, kiếm được
+der Pass, "-e|hộ chiếu
+reisen (ist gereist)|du lịch, đi du lịch, đi xa
+der Klub, -s|câu lạc bộ, club, clb
+die Notaufnahme, -n|phòng cấp cứu, khoa cấp cứu, cấp cứu
+der Bereich, -e|khu vực, khu, lĩnh vực
+die Tablette, -n|viên thuốc, thuốc viên, thuốc
+das Auge, -n|mắt, con mắt
+weh·tun (hat wehgetan)|đau, làm đau, bị đau
+der Unfall, "-e|tai nạn
+der Doktor, -en|bác sĩ, bác sỹ, tiến sĩ
+der Schmerz, -en|đau, cơn đau, nỗi đau
+sollen, ich soll, du sollst, er soll|nên, phải, cần
+beide|cả hai
+lustig|vui, vui vẻ, hài hước, buồn cười
+schlimm|tệ, tồi tệ, nghiêm trọng, xấu
+geben, du gibst, er gibt (hat gegeben)|đưa, cho, trao
+die Idee, -n|ý tưởng, ý kiến, ý nghĩ
+das Bein, -e|chân, cẳng chân
+das Haar, -e|tóc
+das Ohr, -en|tai
+der Arm, -e|cánh tay, tay
+der Bauch, "-e|bụng
+der Finger, -|ngón tay
+der Fuß, "-e|bàn chân, chân
+der Hals, "-e|cổ, họng, cổ họng
+der Kopf, "-e|đầu
+der Rücken, -|lưng
+die Brust, "-e|ngực
+die Hand, "-e|bàn tay, tay
+die Nase, -n|mũi
+der Mund, "-er|miệng, mồm
+sein- / -e|của anh ấy, của nó, của ông ấy
+ihr- / -e|của cô ấy, của bà ấy, của chị ấy, của họ
+der Zahn, "-e|răng
+informieren (hat informiert)|thông báo, báo, cung cấp thông tin
+unser-|của chúng tôi, của chúng ta, của bọn mình
+aus·fallen, du fällst aus, er fällt aus (ist ausgefallen)|bị hủy, hủy, không diễn ra
+die Nachricht, -en|tin nhắn, tin tức, tin, thông báo
+der Kuss, "-e|nụ hôn, hôn
+eu(e)r-|của các bạn, của mọi người
+gesund|khỏe, khỏe mạnh, lành mạnh
+hoffentlich|hy vọng, hi vọng, hy vọng là, mong là
+der/die Bekannte, -n|người quen
+der Schritt, -e|bước, bước chân, bước đi
+ein paar|một vài, vài
+die Medizin (Sg.)|thuốc, y học, y khoa
+ruhig|yên tĩnh, yên lặng, im lặng, bình tĩnh, nghỉ ngơi
+die Apotheke, -n|hiệu thuốc, nhà thuốc, tiệm thuốc
+das Fieber (Sg.)|sốt, cơn sốt
+der Husten (Sg.)|ho, cơn ho
+die Salbe, -n|thuốc mỡ, kem bôi, thuốc bôi, cao xoa
+verwenden (hat verwendet)|sử dụng, dùng
+die Gesundheit (Sg.)|sức khỏe
+der Schnupfen (Sg.)|sổ mũi, cảm, cảm lạnh, cảm cúm
+tun (hat getan)|làm
+der Absender, -|người gửi
+der Ort, -e|nơi, chỗ, địa điểm, nơi chốn, địa phương
+der Empfänger, -|người nhận
+die Anrede, -n|lời chào, xưng hô, cách xưng hô, câu chào đầu thư
+das Datum (Sg.)|ngày, ngày tháng
+die Unterschrift, -en|chữ ký, chữ kí
+schicken (hat geschickt)|gửi
+die Sprechstunde, -n|giờ khám, giờ khám bệnh, giờ tiếp khách, giờ tiếp dân
+der Notfall, "-e|trường hợp khẩn cấp, cấp cứu, khẩn cấp
+in der Nähe|gần, ở gần, gần đây, lân cận
+die Minute, -n|phút
+in Ordnung|ổn, được, được rồi, ok, ổn thỏa, không sao
+vorbei·kommen (ist vorbeigekommen)|ghé qua, ghé, ghé thăm, đến
+die Versichertenkarte, -n|thẻ bảo hiểm, thẻ bảo hiểm y tế
+der Boden, "-|sàn, sàn nhà, mặt đất, đất, nền
+liegen (hat gelegen)|nằm
+der Notarzt, "-e|bác sĩ cấp cứu
+stark|mạnh, khỏe, dữ dội, nặng
+die Hilfe (Sg.)|giúp đỡ, sự giúp đỡ, trợ giúp, cứu giúp, cứu hộ
+plötzlich|đột nhiên, bỗng nhiên, bất ngờ, bất chợt
+passieren (ist passiert)|xảy ra
+das Medikament, -e|thuốc, thuốc chữa bệnh
+das Motorrad, "-er|xe máy, mô tô, xe mô tô, xe gắn máy
+die Verletzung, -en|vết thương, chấn thương, bị thương
+die Werkstatt, "-en|xưởng, xưởng sửa chữa, gara, tiệm sửa xe
+der Schlüssel, -|chìa khóa, chìa
+die Autobahn, -en|đường cao tốc, cao tốc
+die Brücke, -n|cầu, cây cầu
+rechts|bên phải, phải, rẽ phải
+geradeaus|đi thẳng, thẳng
+links|bên trái, trái, rẽ trái
+der Weg, -e|đường, con đường, đường đi, lối
+der Bahnhof, "-e|nhà ga, ga, ga tàu, ga xe lửa, bến xe
+die Metzgerei, -en|cửa hàng thịt, cửa hàng bán thịt, hàng thịt, tiệm thịt
+die Post (Sg.)|bưu điện, thư, thư từ
+das Hotel, -s|khách sạn
+das Museum, Museen|bảo tàng, viện bảo tàng
+die Ampel, -n|đèn giao thông, đèn tín hiệu, đèn xanh đèn đỏ
+die Tankstelle, -n|trạm xăng, cây xăng, cửa hàng xăng
+der Stadtplan, "-e|bản đồ thành phố, bản đồ
+fremd|lạ, xa lạ, người lạ
+fliegen (ist geflogen)|bay, đi máy bay
+das Flugzeug, -e|máy bay
+die Straßenbahn, -en|tàu điện, xe điện, tàu điện mặt đất
+der Zug, "-e|tàu, tàu hỏa, xe lửa
+die U-Bahn, -en|tàu điện ngầm, metro
+der Bus, -se|xe buýt, xe bus, buýt
+die S-Bahn, -en|tàu điện, tàu điện ngoại ô, tàu điện nội đô, tàu nhanh
+wohin|đi đâu, đến đâu, tới đâu
+die Station, -en|trạm, bến, ga, trạm dừng
+der Lkw, -s|xe tải
+der Kiosk, -e|ki ốt, kiốt, kiot, quầy báo, sạp báo, quầy hàng
+die Haltestelle, -n|trạm xe buýt, bến xe buýt, trạm dừng, điểm dừng, bến xe, trạm xe
+die Buchhandlung, -en|hiệu sách, nhà sách, tiệm sách
+sitzen (hat gesessen)|ngồi
+die Bücherei, -en|thư viện
+der Baum, "-e|cây, cái cây
+die Bank, -en|ngân hàng, ghế dài
+an|ở, tại, cạnh, sát, sát cạnh
+auf|trên, ở trên
+hinter|sau, phía sau, đằng sau, ở phía sau
+neben|cạnh, bên cạnh, ở bên cạnh
+über|trên, phía trên, bên trên, ở phía trên
+unter|dưới, phía dưới, bên dưới, ở phía dưới
+zwischen|giữa, ở giữa
+die Fußgängerzone, -n|phố đi bộ, khu phố đi bộ, khu đi bộ
+das Konzert, -e|buổi hòa nhạc, hòa nhạc, buổi biểu diễn, buổi ca nhạc, ca nhạc, concert
+aus·leihen (hat ausgeliehen)|mượn, cho mượn
+kopieren (hat kopiert)|sao chép, photo, phô tô, copy
+(da) vorne|phía trước, đằng trước, ở phía trước
+(da) drüben|bên kia, ở bên kia, phía bên kia, bên kia đường
+die Ecke, -n|góc, góc phố, góc đường
+(da) hinten|phía sau, đằng sau, ở phía sau
+ab·fahren, du fährst ab, er fährt ab (ist abgefahren)|khởi hành, xuất phát, rời đi, chạy
+das Gleis, -e|đường ray, đường tàu, sân ga
+ein·steigen (ist eingestiegen)|lên tàu, lên xe
+die Verspätung, -en|chậm trễ, sự chậm trễ, trễ, trễ giờ, muộn, bị trễ
+an·kommen (ist angekommen)|đến, đến nơi, tới nơi
+um·steigen (ist umgestiegen)|chuyển tàu, đổi tàu, chuyển xe, đổi xe, đổi chuyến
+aus·steigen (ist ausgestiegen)|xuống tàu, xuống xe
+die Abfahrt, -en|khởi hành, giờ khởi hành, giờ đi
+die Ankunft, "-e|giờ đến, đến nơi, sự đến
+der Anschluss, "-e|chuyến nối, chuyến nối tiếp, nối chuyến, kết nối
+der Bahnsteig, -e|sân ga, ke ga
+direkt|trực tiếp, thẳng, ngay
+die Durchsage, -n|thông báo, thông báo qua loa, loa thông báo
+der Schalter, -|quầy, quầy vé, quầy bán vé, công tắc
+hin und zurück|khứ hồi, đi và về, hai chiều
+der Fahrplan, "-e|lịch trình, lịch tàu, lịch xe, lịch chạy tàu, giờ tàu
+die Tasche, -n|túi, túi xách, cặp
+die Tüte, -n|túi, túi ni lông, túi nilon, túi giấy, bao
+die Rechnung, -en|hóa đơn
+kaputt|hỏng, hư, hư hỏng, vỡ
+reparieren (hat repariert)|sửa, sửa chữa
+sauer|bực mình, tức giận, giận, chua
+unfreundlich|không thân thiện, khó chịu, thiếu thân thiện
+normal|bình thường
+das Heimatland, "-er|quê hương, quê nhà, tổ quốc, đất nước
+das Training, -s|tập luyện, luyện tập, buổi tập
+die Kleider (Pl.)|quần áo, váy
+nähen (hat genäht)|may, khâu, may vá
+die Reparatur, -en|sửa chữa, sự sửa chữa
+duschen (hat geduscht)|tắm, tắm vòi sen, tắm vòi hoa sen
+die Aussage, -n|lời khai, câu nói, phát biểu, lời phát biểu
+der Techniker, -|kỹ thuật viên, thợ kỹ thuật
+die Heizung, -en|hệ thống sưởi, máy sưởi, lò sưởi, sưởi
+der Drucker, -|máy in
+das Modell, -e|mẫu, kiểu, mẫu mã, model, đời máy
+die Garantie, -n|bảo hành, sự bảo hành
+vorbei·bringen (hat vorbeigebracht)|mang qua, đem qua, mang đến
+an·machen (hat angemacht)|bật, mở
+die Tür, -en|cửa, cửa ra vào
+zu·machen (hat zugemacht)|đóng, đóng lại
+das Fenster, -|cửa sổ
+auf·machen (hat aufgemacht)|mở, mở ra
+das Papier (Sg.)|giấy
+das Licht (Sg.)|đèn, ánh sáng
+die Spülmaschine, -n|máy rửa bát, máy rửa chén
+empfehlen, du empfiehlst, er empfiehlt (hat empfohlen)|khuyên, giới thiệu, đề xuất, gợi ý
+reservieren (hat reserviert)|đặt trước, đặt chỗ, đặt
+die Rezeption, -en|lễ tân, quầy lễ tân, tiếp tân
+die Ansage, -n|thông báo, lời thông báo, thông báo tự động
+drücken (hat gedrückt)|ấn, bấm, nhấn
+(sich) an·melden (hat angemeldet)|đăng ký, đăng kí
+verbinden (mit) (hat verbunden)|kết nối, nối máy, nối
+hinterlassen (hat hinterlassen)|để lại
+zurück·rufen (hat zurückgerufen)|gọi lại
+aus·sehen (hat ausgesehen)|trông, trông có vẻ, nhìn
+der Urlaub, -e|kỳ nghỉ, nghỉ phép, kỳ nghỉ phép
+draußen|bên ngoài, ngoài trời, ở ngoài
+weg|đi mất, biến mất, mất
+die Kaffeemaschine, -n|máy pha cà phê, máy cà phê
+der Friseur, -e / die Friseurin, -nen|thợ cắt tóc, thợ làm tóc
+bestellen (hat bestellt)|đặt, gọi món, đặt hàng
+das Angebot, -e|ưu đãi, khuyến mãi, lời chào hàng, đề nghị
+an·bieten (hat angeboten)|cung cấp, mời, chào hàng
+der/die Jugendliche, -n|thanh thiếu niên, thanh niên, người trẻ
+die Gebrauchsanweisung, -en|hướng dẫn sử dụng, sách hướng dẫn
+die Reinigung, -en|làm sạch, vệ sinh, giặt khô, tiệm giặt
+der Stecker, -|phích cắm, phích điện
+die Steckdose, -n|ổ cắm, ổ điện, ổ cắm điện
+ziehen (hat gezogen)|kéo, rút, rút ra
+oben|trên, ở trên, phía trên
+der Essig (Sg.)|giấm, dấm
+die Taste, -n|nút, phím, nút bấm
+die Sekunde, -n|giây
+die Jacke, -n|áo khoác
+der Mantel, "-|áo khoác dài, áo măng tô, áo choàng
+dünn|mỏng, gầy
+passen (hat gepasst)|vừa, vừa vặn, hợp, phù hợp
+weit|rộng, xa
+die Kleidung (Sg.)|quần áo, trang phục
+die Bluse, -n|áo sơ mi nữ, áo blouse, áo cánh
+das T-Shirt, -s|áo phông, áo thun
+der Schuh, -e|giày, giầy, chiếc giày
+die Hose, -n|quần, quần dài
+der Rock, "-e|váy, chân váy
+das Kleid, -er|váy, váy liền, đầm
+der Stiefel, -|ủng, giày cao cổ, bốt
+der Pullover, -|áo len, áo chui đầu
+die Socke, -n|tất, vớ, tất ngắn
+der Strumpf, "-e|tất dài, vớ dài, tất
+die Jeans (Sg. oder Pl.)|quần bò, quần jean, quần jeans
+das Tuch, "-er|khăn, khăn quàng, khăn quàng cổ
+das Hemd, -en|áo sơ mi, áo sơ mi nam
+der Anzug, "-e|com lê, vest, bộ vest, bộ com lê
+die Brille, -n|kính, kính mắt, mắt kính, kiếng, mắt kiếng
+langweilig|chán, nhàm chán, buồn tẻ, tẻ nhạt
+der (Regen-)Schirm, -e|ô, dù
+günstig|rẻ, giá rẻ, phải chăng, hợp lý
+perfekt|hoàn hảo
+stehen (hat gestanden)|hợp, đứng
+die Bratwurst, "-e|xúc xích nướng, xúc xích
+die Landschaft, -en|phong cảnh, cảnh vật, cảnh quan
+der Berg, -e|núi, ngọn núi
+das Dorf, "-er|làng, ngôi làng
+der Wald, "-er|rừng, khu rừng
+die Nordsee (Sg.)|biển bắc
+der Strand, "-e|bãi biển
+das Meer, -e|biển
+der Hafen, "-|cảng, bến cảng
+nie|không bao giờ, chưa bao giờ
+besser|tốt hơn, giỏi hơn
+am besten|tốt nhất, giỏi nhất
+rückwärts|lùi, đi lùi, lùi lại, ngược lại
+vorwärts|tiến lên, về phía trước, đi tới
+dabei|đồng thời, cùng lúc, trong lúc đó
+schwer|khó, nặng
+der Musiker, - / die Musikerin, -nen|nhạc sĩ, nhạc công, nghệ sĩ âm nhạc
+trainieren (hat trainiert)|luyện tập, tập luyện, tập
+Rad fahren|đi xe đạp, đạp xe
+der Rekord, -e|kỷ lục, kỉ lục
+am liebsten|thích nhất
+am meisten|nhiều nhất
+zufrieden|hài lòng, mãn nguyện, vừa lòng
+der Witz, -e|chuyện cười, truyện cười, trò đùa, chuyện đùa
+dies-|này, cái này
+welch-|nào, cái nào
+der Koffer, -|va li, vali
+gehören (hat gehört)|thuộc về, của
+mögen, ich mag, du magst, er mag (hat gemocht)|thích
+der Wochentag, -e|ngày trong tuần, ngày thường, thứ
+das Erdgeschoss, -e|tầng trệt, tầng một, tầng 1
+das Obergeschoss, -e|tầng trên, lầu trên
+das Untergeschoss, -e|tầng hầm, hầm
+der Ausgang, "-e|lối ra, cửa ra
+die Drogerie, -n|cửa hàng mỹ phẩm, hiệu mỹ phẩm, cửa hàng hóa mỹ phẩm
+die Kosmetik (Sg.)|mỹ phẩm
+der Schmuck (Sg.)|trang sức, đồ trang sức
+das Geschirr (Sg.)|bát đĩa, chén bát, chén dĩa, dụng cụ ăn uống
+das Glas (Sg.)|thủy tinh, đồ thủy tinh, cốc thủy tinh, cốc, ly, kính
+der Eingang, "-e|lối vào, cửa vào
+(sich) entschuldigen (hat entschuldigt)|xin lỗi, tha lỗi
+wissen, ich weiß, du weißt, er weiß (hat gewusst)|biết
+die Seife, -n|xà phòng, xà bông
+die Zahnbürste, -n|bàn chải đánh răng, bàn chải
+die Zahnpasta (Sg.)|kem đánh răng
+die Größe, -n|cỡ, kích cỡ, kích thước, size
+an·ziehen (hat angezogen)|mặc, mặc vào, mặc quần áo
+an·probieren (hat anprobiert)|thử, mặc thử, thử đồ, thử quần áo
+der Geburtstag, -e|sinh nhật, ngày sinh
+der Reifen, -|vòng lắc, lốp, lốp xe, vỏ xe
+erzählen (hat erzählt)|kể, kể lại, kể chuyện
+feiern (hat gefeiert)|ăn mừng, tổ chức tiệc, liên hoan
+der Abschied, -e|chia tay, sự chia tay, tạm biệt, từ biệt
+bald|sớm, sắp, sắp tới, chẳng bao lâu
+beginnen (hat begonnen)|bắt đầu
+die Arbeitsstelle, -n|chỗ làm, chỗ làm việc, nơi làm việc, công việc
+das Glück (Sg.)|may mắn, sự may mắn, hạnh phúc
+die Freude (Sg.)|niềm vui, vui, vui mừng, sự vui vẻ
+(sich) wünschen (hat gewünscht)|chúc, mong, mong muốn, ước
+gratulieren (hat gratuliert)|chúc mừng
+der Glückwunsch, "-e|lời chúc, lời chúc mừng, chúc mừng
+glauben (hat geglaubt)|tin, tin rằng, nghĩ, nghĩ rằng, cho rằng
+erste|thứ nhất, đầu tiên, số một
+zweite|thứ hai, thứ 2
+dritte|thứ ba, thứ 3
+der Januar|tháng 1, tháng một, tháng giêng
+der Februar|tháng 2, tháng hai
+der März|tháng 3, tháng ba
+der April|tháng 4, tháng tư
+der Mai|tháng 5, tháng năm
+der Juni|tháng 6, tháng sáu
+der Juli|tháng 7, tháng bảy
+der August|tháng 8, tháng tám
+der September|tháng 9, tháng chín
+der Oktober|tháng 10, tháng mười
+der November|tháng 11, tháng mười một
+der Dezember|tháng 12, tháng mười hai, tháng chạp
+die Blume, -n|hoa, bông hoa
+der Karneval (Sg.)|lễ hội hóa trang, hội hóa trang, carnival
+letzt-|cuối cùng, cuối, vừa qua, trước
+mit·machen (hat mitgemacht)|tham gia, cùng tham gia, cùng làm
+der Feiertag, -e|ngày lễ, ngày nghỉ lễ
+das Geschenk, -e|quà, món quà, quà tặng
+(sich) lieben (hat geliebt)|yêu, thương, yêu thương
+wunderbar|tuyệt vời, tuyệt
+der Nachtisch, -e|tráng miệng, món tráng miệng, đồ tráng miệng
+putzen (hat geputzt)|lau, lau chùi, chùi, dọn dẹp
+der Laptop, -s|máy tính xách tay, laptop, máy tính
+schmutzig|bẩn, dơ
+waschen (hat gewaschen)|giặt, rửa
+der Großvater, "- / die Großmutter, "-|ông, ông nội, ông ngoại / bà, bà nội, bà ngoại
+die Feier, -n|buổi lễ, bữa tiệc, tiệc, liên hoan, lễ
+organisieren (hat organisiert)|tổ chức
+Bescheid geben|báo, báo tin, thông báo, cho biết
+die Einladung, -en|lời mời, thiệp mời
+der Flug, "-e|chuyến bay
+werden, du wirst, er wird (ist geworden)|trở thành, trở nên, sẽ
+ein·laden, du lädst ein, er lädt ein (hat eingeladen)|mời
+sich freuen (hat sich gefreut)|vui, vui mừng, mừng, mong chờ, mong đợi
+das Fest, -e|lễ hội, bữa tiệc, tiệc, lễ
+herzlich|nồng nhiệt, chân thành, thân ái
+der Gast, "-e|khách, khách mời
+der Grund, "-e|lý do, nguyên nhân
+bitten (hat gebeten)|xin, nhờ, đề nghị, yêu cầu
+(das) Weihnachten (Sg.)|giáng sinh, lễ giáng sinh, noel
+(das) Ostern (Sg.)|lễ phục sinh, phục sinh
+(das) Silvester (Sg.)|giao thừa, đêm giao thừa
+(das) Neujahr (Sg.)|năm mới, tết dương lịch, tết tây
+gewinnen (hat gewonnen)|thắng, chiến thắng, giành chiến thắng
+der/die Verwandte, -n|họ hàng, người thân, bà con
+die Karte, -n|thiệp, tấm thiệp, thiệp chúc mừng, thẻ, bản đồ, vé
+die Hochzeit, -en|đám cưới, lễ cưới, hôn lễ
+`;/*SYN-END*/
 /*NOTES-BEGIN*/const NOTES_TXT = `
 # kurs
 Sehen Sie die Fotos an.|{SIE} “ansehen” là động từ tách: “sehen” đứng đầu, “an” đứng cuối câu. “die Fotos” là số nhiều nên mạo từ là “die”.
@@ -1995,7 +2750,7 @@ function silentWav(){
   v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
   return URL.createObjectURL(new Blob([b], {type:'audio/wav'}));
 }
-const AUDIO_V = 3;   /* bump when the audio files change, so phones do not keep old cached bundles */
+const AUDIO_V = 4;   /* bump when the audio files change, so phones do not keep old cached bundles */
 const Rec = {
   bundles: {}, loading: {}, failed: {}, urls: {}, el: null, token: 0, unlocked: false,
   load(k){
@@ -2096,24 +2851,66 @@ function refreshVoiceUI(){
 let toastT;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400); }
 
-/* ---------- meaning check (flashcards) ---------- */
+/* ---------- meaning check (flashcards) ----------
+   Other Vietnamese words with the same meaning count as right: SYN lists them per German entry
+   ("das Kind": trẻ em, trẻ con, đứa bé…). The answer is compared word by word:
+   - a word typed without tone marks matches with or without marks (tre = trẻ);
+     a word typed with marks must have the same marks (bà is not ba), wherever the mark sits (hoà = hòa);
+   - one leading classifier in the learner's answer may be left out or added (cái bàn = bàn);
+   - besides the answer only small filler words may be there (là, rồi, nhé…), so "tàu điện ngầm" is not "tàu điện". */
+const SYN = {};
+SYN_TXT.trim().split('\n').forEach(line => { const i = line.indexOf('|'); if (i > 0) SYN[line.slice(0, i).trim()] = line.slice(i + 1).trim(); });
+const VI_TONE = /[\u0300\u0301\u0303\u0309\u0323]/g;
+const viKey = x => { const d = x.normalize('NFD'); return d.replace(VI_TONE, '').normalize('NFC') + ((d.match(VI_TONE) || [''])[0]); };
+const viTok = s => String(s).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+const tokEq = (x, a) => fold(x) === x ? x === fold(a) : viKey(x) === viKey(a);
+const VI_CL = ['cái', 'chiếc', 'cuốn', 'quyển', 'bức', 'tờ', 'ngôi', 'căn', 'đứa', 'sự', 'cuộc', 'món', 'quả', 'trái', 'tấm', 'viên', 'lời', 'niềm', 'ngọn', 'con', 'cơn', 'điếu'];
+const VI_FILL = ['la', 'ra', 'di', 'lai', 'roi', 'duoc', 'nhe', 'a'];
+function inputForms(s){
+  const t = viTok(s);
+  if (t.length > 1 && VI_CL.some(c => tokEq(t[0], c)) && !/^(con (gai|trai|cai)|trai cay)$/.test(fold(t[0] + ' ' + t[1]))) return [t, t.slice(1)];
+  return [t];
+}
 function meaningGroups(w){
   const nDe = w.de.split(' / ').length, extra = [];
   const vi = w.vi.replace(/\(([^)]*)\)/g, (m, inner) => { const k = inner.match(/^nghĩa khác:\s*(.+)$/i); if (k) extra.push(k[1]); return ' '; });
+  /* "a / b" with spaces separates meanings; "báo/thuốc lá" without spaces belongs to one meaning */
   let groups = vi.split(' / ').map(s => s.trim()).filter(Boolean);
+  const split = g => g.split(/[,;]| \/ /).map(viTok).filter(t => t.length);
   if (nDe === 1 || groups.length !== nDe) groups = [groups.join(', ')];
-  groups = groups.map(g => g.split(/[,;\/]/).map(fold).filter(Boolean));
-  extra.forEach(x => { groups[0] = groups[0].concat(x.split(/[,;\/]/).map(fold).filter(Boolean)); });
+  groups = groups.map(split);
+  extra.forEach(x => { groups[0] = groups[0].concat(split(x)); });
+  const syn = SYN[w.de];
+  if (syn){
+    const sg = syn.split(' / ');
+    if (sg.length === groups.length) sg.forEach((g, i) => { groups[i] = groups[i].concat(split(g)); });
+    else groups[0] = groups[0].concat(split(sg.join(', ')));
+  }
   return groups;
 }
-function checkMeaning(input, w){
-  const inp = fold(input);
-  if (!inp) return null;
-  const groups = meaningGroups(w);
-  if (groups.length === 1) return groups[0].some(a => a === inp || (a.length >= 2 && inp.includes(a)) || (inp.length >= 3 && a.includes(inp)));
-  return groups.every(g => g.some(a => inp.includes(a)));
+/* the answer a inside the learner's words inp, with only filler words around it */
+function fits(inp, a){
+  for (let i = 0; i + a.length <= inp.length; i++){
+    if (a.every((t, j) => tokEq(inp[i + j], t)) && inp.every((t, k) => (k >= i && k < i + a.length) || VI_FILL.includes(fold(t)))) return true;
+  }
+  return false;
 }
-
+/* "ti vi" = "tivi", "sô cô la" = "socola" (spacing only) */
+const sameJoined = (inp, a) => inp.length !== a.length && fold(inp.join('')) === fold(a.join('')) && (inp.every(t => fold(t) === t) || inp.join('') === a.join(''));
+function checkMeaning(input, w){
+  if (!fold(input)) return null;
+  const groups = meaningGroups(w);
+  if (groups.length === 1) return inputForms(input).some(inp => groups[0].some(a => fits(inp, a) || sameJoined(inp, a)));
+  /* several meanings (der Apfel / die Birne): each one, in order, on its own part of the answer */
+  const all = viTok(input);
+  let pos = 0;
+  return groups.every(g => {
+    let end = -1;
+    g.forEach(a => { for (let i = pos; i + a.length <= all.length; i++) if (a.every((t, j) => tokEq(all[i + j], t))){ if (end < 0 || i + a.length < end) end = i + a.length; break; } });
+    if (end < 0) return false;
+    pos = end; return true;
+  });
+}
 /* ---------- German word check (meaning -> write the German word) ----------
    Accepts the word with or without "da"/"sich", any letter case, and ae/oe/ue/ss for ä/ö/ü/ß.
    Nouns also need the right article; the word alone counts as "near". */
@@ -3278,7 +4075,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* test hook, only on a local preview server */
-if (location.hostname === 'localhost') window.__wk = {explainErrors, compare, prepUser, checkGerman, checkMeaning, BY_ID, S_BY_ID, Rec, Speech, LESSONS: typeof LMAP !== 'undefined' ? LMAP : null, NOTES, normSent, orderVariantOk, orderFront: () => ORDER_FRONT, toks, makeBackup, applyBackup};
+if (location.hostname === 'localhost') window.__wk = {explainErrors, compare, prepUser, checkGerman, checkMeaning, meaningGroups, SYN, fold, BY_ID, S_BY_ID, Rec, Speech, LESSONS: typeof LMAP !== 'undefined' ? LMAP : null, NOTES, normSent, orderVariantOk, orderFront: () => ORDER_FRONT, toks, makeBackup, applyBackup};
 
 /* ---------- boot ---------- */
 Speech.init();

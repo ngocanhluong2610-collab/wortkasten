@@ -1,9 +1,9 @@
 /* Wortkasten offline cache. VERSION changes with every new upload; FILES lists every file with the start of its SHA-256.
    A file is taken from the previous offline copy when its hash is unchanged, otherwise downloaded past every cache and
    checked; if any file does not match yet (upload still running), installing fails and is tried again on the next start. */
-const VERSION = 'wk-08796b7857bb';
+const VERSION = 'wk-0b2b17cc2d61';
 const FILES = [
-  ['./', '92bdba54ac338cea'],
+  ['./', 'dc9c79ac1db2bab6'],
   ['manifest.webmanifest', '4dbf47555a0e7403'],
   ['icons/icon-180.png', 'c1c1aa03b1a52ef6'],
   ['icons/icon-192.png', 'efd4a47509d59f6f'],
@@ -24,21 +24,21 @@ const FILES = [
   ['vendor/pdfjs/pdf.worker.min.js', 'feabdf309770ed24'],
   ['pdf/tu-vung-a1-1.pdf', 'dd0f5d4e28269cc3'],
   ['pdf/tu-vung-a1-2.pdf', 'da48bfa92ecc4777'],
-  ['audio/kurs.json?v=3', '7bea9d1f72f71359'],
-  ['audio/l1.json?v=3', 'fc9e1e5b9505a7bc'],
-  ['audio/l10.json?v=3', 'ed4ff135783080c3'],
-  ['audio/l11.json?v=3', 'eb77695b7b998c71'],
-  ['audio/l12.json?v=3', 'ea61930df61c8a8b'],
-  ['audio/l13.json?v=3', '01d761d9268a14e3'],
-  ['audio/l14.json?v=3', '6c345f5023398665'],
-  ['audio/l2.json?v=3', '253b02909ed8670e'],
-  ['audio/l3.json?v=3', '6a6d7d0b69343b4d'],
-  ['audio/l4.json?v=3', '037a972cf6fd90a0'],
-  ['audio/l5.json?v=3', 'e163fc1fa74c9d9f'],
-  ['audio/l6.json?v=3', 'c1523c8ead5e1295'],
-  ['audio/l7.json?v=3', 'ed4196531c6ee417'],
-  ['audio/l8.json?v=3', '879d7f2dd6b26bef'],
-  ['audio/l9.json?v=3', 'c4b6ebc128cc372e']
+  ['audio/kurs.json?v=4', '0e42b57f98bc4467'],
+  ['audio/l1.json?v=4', '8a40ea4d1febb697'],
+  ['audio/l10.json?v=4', 'e6a69ef00a826646'],
+  ['audio/l11.json?v=4', '5b5445a7b0246389'],
+  ['audio/l12.json?v=4', '3668ba7f0b84bf3c'],
+  ['audio/l13.json?v=4', '990cd959f8e6a70f'],
+  ['audio/l14.json?v=4', '2763f7213243d30e'],
+  ['audio/l2.json?v=4', '935aaf47c74e9963'],
+  ['audio/l3.json?v=4', '285f0e678329d49a'],
+  ['audio/l4.json?v=4', 'd26a5a885f03036a'],
+  ['audio/l5.json?v=4', '887322ff256fc7d8'],
+  ['audio/l6.json?v=4', '86dd41e1b63237e4'],
+  ['audio/l7.json?v=4', '2efc564f73f914bb'],
+  ['audio/l8.json?v=4', '9e109aea8ada39e6'],
+  ['audio/l9.json?v=4', '66de24bf1547c421']
 ];
 const hex = buf => crypto.subtle.digest('SHA-256', buf).then(d => Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16));
 async function fromOld(path, hash){
