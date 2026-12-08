@@ -1,10 +1,10 @@
 /* Wortkasten offline cache. VERSION changes with every new upload; FILES lists every file with the start of its SHA-256.
    A file is taken from the previous offline copy when its hash is unchanged, otherwise downloaded past every cache and
    checked; if any file does not match yet (upload still running), installing fails and is tried again on the next start. */
-const VERSION = 'wk-0b2b17cc2d61';
+const VERSION = 'wk-11341f00c75e';
 const FILES = [
-  ['./', 'dc9c79ac1db2bab6'],
-  ['manifest.webmanifest', '4dbf47555a0e7403'],
+  ['./', 'e17a4611d751bbdc'],
+  ['manifest.webmanifest', 'dd5ec3d2535114a1'],
   ['icons/icon-180.png', 'c1c1aa03b1a52ef6'],
   ['icons/icon-192.png', 'efd4a47509d59f6f'],
   ['icons/icon-512.png', '609ef5a0940407c8'],
@@ -24,22 +24,75 @@ const FILES = [
   ['vendor/pdfjs/pdf.worker.min.js', 'feabdf309770ed24'],
   ['pdf/tu-vung-a1-1.pdf', 'dd0f5d4e28269cc3'],
   ['pdf/tu-vung-a1-2.pdf', 'da48bfa92ecc4777'],
-  ['audio/kurs.json?v=4', '0e42b57f98bc4467'],
-  ['audio/l1.json?v=4', '8a40ea4d1febb697'],
-  ['audio/l10.json?v=4', 'e6a69ef00a826646'],
-  ['audio/l11.json?v=4', '5b5445a7b0246389'],
-  ['audio/l12.json?v=4', '3668ba7f0b84bf3c'],
-  ['audio/l13.json?v=4', '990cd959f8e6a70f'],
-  ['audio/l14.json?v=4', '2763f7213243d30e'],
-  ['audio/l2.json?v=4', '935aaf47c74e9963'],
-  ['audio/l3.json?v=4', '285f0e678329d49a'],
-  ['audio/l4.json?v=4', 'd26a5a885f03036a'],
-  ['audio/l5.json?v=4', '887322ff256fc7d8'],
-  ['audio/l6.json?v=4', '86dd41e1b63237e4'],
-  ['audio/l7.json?v=4', '2efc564f73f914bb'],
-  ['audio/l8.json?v=4', '9e109aea8ada39e6'],
-  ['audio/l9.json?v=4', '66de24bf1547c421']
+  ['audio/kurs.json?v=5', '0e42b57f98bc4467'],
+  ['audio/l1.json?v=5', '8a40ea4d1febb697'],
+  ['audio/l10.json?v=5', 'e6a69ef00a826646'],
+  ['audio/l11.json?v=5', '5b5445a7b0246389'],
+  ['audio/l12.json?v=5', '3668ba7f0b84bf3c'],
+  ['audio/l13.json?v=5', '990cd959f8e6a70f'],
+  ['audio/l14.json?v=5', '2763f7213243d30e'],
+  ['audio/l2.json?v=5', '935aaf47c74e9963'],
+  ['audio/l3.json?v=5', '285f0e678329d49a'],
+  ['audio/l4.json?v=5', 'd26a5a885f03036a'],
+  ['audio/l5.json?v=5', '887322ff256fc7d8'],
+  ['audio/l6.json?v=5', '86dd41e1b63237e4'],
+  ['audio/l7.json?v=5', '2efc564f73f914bb'],
+  ['audio/l8.json?v=5', '9e109aea8ada39e6'],
+  ['audio/l9.json?v=5', '66de24bf1547c421']
 ];
+/* A2/B1 audio and PDFs: saved in their own cache the first time a lesson or file is opened with internet,
+   then they work offline. Kept across updates while the file's hash is the same. */
+const MEDIA = new Map([
+  ['pdf/tu-vung-a2-1.pdf', 'e71f792395da5712'],
+  ['pdf/tu-vung-a2-2.pdf', '0354f06189717093'],
+  ['pdf/tu-vung-b1-1.pdf', 'c80e76f4841927cd'],
+  ['pdf/tu-vung-b1-2.pdf', 'bf29d199bd6ea31d'],
+  ['audio/b3l1.json?v=5', 'fc39f159646d233f'],
+  ['audio/b3l2.json?v=5', '0f1f8614ec8619eb'],
+  ['audio/b3l3.json?v=5', '15c8d3e4dc257fdf'],
+  ['audio/b3l4.json?v=5', '1c054f5e4e326d20'],
+  ['audio/b3l5.json?v=5', '241716e0fa8cf818'],
+  ['audio/b3l6.json?v=5', '60a35e79e21ffccc'],
+  ['audio/b3l7.json?v=5', 'c169498380d1e5f8'],
+  ['audio/b4l10.json?v=5', 'b6334717026d6530'],
+  ['audio/b4l11.json?v=5', '79ee40e307e18be4'],
+  ['audio/b4l12.json?v=5', 'bd50b90e7269b3d4'],
+  ['audio/b4l13.json?v=5', 'e14bfa61b74fdb90'],
+  ['audio/b4l14.json?v=5', '2783cd72a77f3435'],
+  ['audio/b4l8.json?v=5', '98f1127fbbaa9050'],
+  ['audio/b4l9.json?v=5', '776ba5ad69df0866'],
+  ['audio/b5l1.json?v=5', '3048cdbf1e8e00bf'],
+  ['audio/b5l2.json?v=5', '400d71bfaec1c604'],
+  ['audio/b5l3.json?v=5', '47fd178aedd83b04'],
+  ['audio/b5l4.json?v=5', '40c5e000d2c14784'],
+  ['audio/b5l5.json?v=5', 'aa7fb73c6ee2ac13'],
+  ['audio/b5l6.json?v=5', '4222a26b4575e073'],
+  ['audio/b5l7.json?v=5', '291ccc3fab7ff0de'],
+  ['audio/b6l10.json?v=5', 'ff2d0acd927d7516'],
+  ['audio/b6l11.json?v=5', '67fd216525bb8b80'],
+  ['audio/b6l12.json?v=5', '916f92c340ec6670'],
+  ['audio/b6l13.json?v=5', '5bae0b2986fc6a54'],
+  ['audio/b6l14.json?v=5', 'cf534364702c61d1'],
+  ['audio/b6l8.json?v=5', '14f0935c25463cdc'],
+  ['audio/b6l9.json?v=5', '3086f920ee83314a']
+]);
+const MEDIA_CACHE = 'wkx-media';
+async function media(path){
+  const hash = MEDIA.get(path), key = path + (path.indexOf('?') < 0 ? '?' : '&') + 'h=' + hash;
+  const c = await caches.open(MEDIA_CACHE);
+  const hit = await c.match(key);
+  if (hit) return hit;
+  const r = await fetch(path, {cache: 'no-store'});
+  if (!r.ok) return r;
+  const buf = await r.arrayBuffer();
+  const res = new Response(buf, {status: 200, headers: {'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream'}});
+  if (await hex(buf) === hash){
+    /* drop the older copy of the same file */
+    for (const k of await c.keys()){ const u = new URL(k.url); if (u.pathname === new URL(key, self.registration.scope).pathname && k.url.indexOf('h=' + hash) < 0) await c.delete(k); }
+    await c.put(key, res.clone());
+  }
+  return res;
+}
 const hex = buf => crypto.subtle.digest('SHA-256', buf).then(d => Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16));
 async function fromOld(path, hash){
   for (const k of await caches.keys()){
@@ -87,5 +140,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(VERSION).then(c => c.match('./')).then(r => r || fetch(req)));
     return;
   }
+  const rel = url.href.slice(self.registration.scope.length);
+  if (MEDIA.has(rel)){ e.respondWith(media(rel).catch(() => fetch(req))); return; }
   e.respondWith(caches.open(VERSION).then(c => c.match(req)).then(hit => hit || fetch(req)));
 });
