@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-11341f00c75e">
+<meta name="wk-version" content="wk-eb75cb298d60">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -229,8 +229,8 @@ textarea.field{min-height:116px;resize:vertical;line-height:1.5;display:block}
 
 /* tab bar + toast */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);backdrop-filter:saturate(1.5) blur(16px);-webkit-backdrop-filter:saturate(1.5) blur(16px);border-top:1px solid var(--line);padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.tabbar-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:14px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tabbar-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:14px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
 body.on-intro .tabbar{display:none}
 body.on-intro .app{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
 
@@ -270,17 +270,112 @@ body.on-intro .app{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
 .note-t{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 .tab[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:calc(100% - 32px);text-align:center}
+/* chat with Christine: full screen, no tab bar */
+body.on-chat .tabbar,body.on-chat .app{display:none}
+body.on-chat{overflow:hidden;position:fixed;inset:0}
+.chat{position:fixed;left:0;right:0;top:0;height:100%;height:100dvh;z-index:25;display:flex;flex-direction:column;background:var(--c-bg);color:#1E232D;
+  --c1:#E8467F;--c2:#F06BA0;--c-soft:#FDE7F0;--c-bg:#FFF6FA;--c-line:#F2DCE6;--c-in:#FBF0F5;--c-mut:#6E6670}
+.chat[data-c="blue"]{--c1:#0A7CFF;--c2:#3D9BFF;--c-soft:#E3F0FF;--c-bg:#F4F8FF;--c-line:#DCE7F5;--c-in:#EEF4FC}
+.chat[data-c="purple"]{--c1:#7B4BE0;--c2:#A070F2;--c-soft:#EEE6FD;--c-bg:#F8F5FF;--c-line:#E5DCF5;--c-in:#F3EEFC}
+.chat[data-c="green"]{--c1:#14935E;--c2:#2DB57A;--c-soft:#E0F5EA;--c-bg:#F3FAF6;--c-line:#D5EBDF;--c-in:#EBF6F0}
+.chat[data-c="orange"]{--c1:#E8641B;--c2:#F58A3D;--c-soft:#FDEBDD;--c-bg:#FFF8F2;--c-line:#F3E0D1;--c-in:#FCF1E7}
+.chat[hidden]{display:none}
+.c-tool.say{min-height:0;gap:5px}
+.chat-in{width:100%;max-width:620px;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0}
+.c-top{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:rgba(255,255,255,.96);border-bottom:1px solid var(--c-line)}
+.c-back{color:var(--c1);display:grid;place-items:center;width:34px;height:36px;flex:none}
+.c-back svg{width:24px;height:24px}
+.c-who{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;flex:1}
+.av{border-radius:50%;object-fit:cover;flex:none;display:block;background:var(--c-soft)}
+.av.lg{width:42px;height:42px}.av.sm{width:28px;height:28px}.av.xl{width:84px;height:84px}
+.av-me{display:grid;place-items:center;font-weight:700;color:var(--c1);font-size:12px}
+.av.xl.av-me{font-size:28px}
+.c-name{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.c-name b{font-size:16.5px;font-weight:600}
+.c-name b i{font-style:normal;color:var(--c-mut);font-weight:400;margin-left:3px}
+.c-name span{font-size:12.5px;color:var(--c-mut);display:flex;align-items:center;gap:6px}
+.c-dot{width:8px;height:8px;border-radius:50%;background:#31B05C}
+.c-lvl{font-size:12.5px;font-weight:600;color:var(--c1);background:var(--c-soft);padding:5px 11px;border-radius:99px;flex:none}
+.c-msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 12px 14px;display:flex;flex-direction:column;gap:7px}
+.c-day{align-self:center;font-size:12px;color:var(--c-mut);margin:6px 0 2px}
+.c-grp{display:flex;flex-direction:column;gap:3px}
+.c-line{display:flex;align-items:flex-end;gap:8px}
+.c-me .c-line{justify-content:flex-end}
+.c-sp{width:28px;flex:none}
+.bw{position:relative;max-width:76%}
+.bub{padding:9px 14px;border-radius:20px;font-size:16px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.c-them .bub{background:#fff;border-bottom-left-radius:6px;box-shadow:0 1px 2px rgba(60,30,50,.08)}
+.c-me .bub{background:linear-gradient(135deg,var(--c2),var(--c1));color:#fff;border-bottom-right-radius:6px}
+.bw.held .bub,.bw.held .c-photo{transform:scale(1.02);box-shadow:0 4px 14px rgba(60,20,50,.2)}
+.c-photo{display:block;max-width:220px;max-height:300px;border-radius:20px;border-bottom-right-radius:6px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.bw .c-photo + .bub{margin-top:4px}
+.react{position:absolute;bottom:-12px;font-size:13px;line-height:1;background:#fff;border-radius:99px;padding:3px 5px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.c-them .react{right:8px}.c-me .react{left:8px}
+.bw.has-r{margin-bottom:11px}
+.c-sub{padding-left:36px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;margin-top:2px}
+.c-me .c-sub{padding-left:0;padding-right:36px;align-items:flex-end}
+.c-tools{display:flex;gap:6px}
+.c-tool{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--c1);background:var(--c-soft);border-radius:99px;padding:5px 11px}
+.c-tool svg{width:14px;height:14px}
+.c-tool.is-speaking{background:var(--c1);color:#fff}
+.c-vi{font-size:14px;color:var(--c-mut);font-style:italic;padding:0 4px;max-width:88%}
+.c-fix{background:#FFF4E2;border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.45;max-width:88%;text-align:left}
+.c-fix p{margin:0}
+.c-fix .t{font-weight:700;color:#A86A12;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.c-fix b{color:#1D8456}.c-fix s{color:#C63B3B}
+.c-seen{font-size:12px;color:var(--c-mut)}
+.c-note{align-self:center;text-align:center;font-size:13.5px;color:var(--c-mut);background:#fff;border-radius:14px;padding:10px 14px;max-width:92%;display:flex;flex-direction:column;gap:8px;align-items:center;box-shadow:0 1px 2px rgba(60,30,50,.06)}
+.c-note .c-tool{font-size:13.5px}
+.typing{display:inline-flex;gap:4px;padding:13px 14px;background:#fff;border-radius:20px;border-bottom-left-radius:6px;box-shadow:0 1px 2px rgba(60,30,50,.08)}
+.typing i{width:7px;height:7px;border-radius:50%;background:#C9B0BC;display:block;animation:tdot 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.picker{position:fixed;z-index:40;display:flex;gap:2px;background:#fff;border-radius:99px;padding:6px 8px;box-shadow:0 4px 18px rgba(60,20,50,.25);font-size:25px;line-height:1}
+.picker button{width:38px;height:38px;display:grid;place-items:center;border-radius:50%}
+.picker button[aria-pressed="true"]{background:var(--c-soft)}
+.c-compose{background:#fff;border-top:1px solid var(--c-line);padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.c-keys{display:flex;gap:6px}
+.c-keys .key{min-width:40px;height:32px;border-radius:10px;border:1.5px solid var(--c-line);font-size:16px;font-weight:600;display:grid;place-items:center;color:#1E232D;background:#fff}
+.c-row{display:flex;align-items:flex-end;gap:8px}
+#chat-in{flex:1;min-height:42px;max-height:120px;border-radius:21px;background:var(--c-in);border:0;padding:10px 16px;font:inherit;font-size:16px;line-height:1.4;color:#1E232D;resize:none;outline:none;overflow-y:hidden;scrollbar-width:none}
+.c-send,.c-cam{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+.c-send{background:linear-gradient(135deg,var(--c2),var(--c1));color:#fff}
+.c-send[disabled]{opacity:.5}
+.c-cam{background:var(--c-soft);color:var(--c1)}
+.c-pend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-mut)}
+.c-pend img{width:48px;height:48px;object-fit:cover;border-radius:10px}
+.c-pend button{color:var(--c1);font-weight:600}
+.c-set{flex:1;overflow-y:auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
+.c-card{background:#fff;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(60,30,50,.06)}
+.c-card h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c-mut)}
+.c-card p{font-size:14px;color:var(--c-mut);line-height:1.5}
+.c-card a{color:var(--c1);font-weight:600}
+.c-avs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.c-avpick{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:600;text-align:center}
+.c-avpick span{font-size:12.5px;color:var(--c1)}
+.c-colors{display:flex;gap:12px;flex-wrap:wrap}
+.c-color{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px transparent}
+.c-color[aria-pressed="true"]{box-shadow:0 0 0 3px #fff,0 0 0 5px #1E232D}
+.c-field{width:100%;border:1.5px solid var(--c-line);border-radius:12px;padding:11px 13px;font:inherit;font-size:16px;color:#1E232D;background:#fff}
+.c-btn{display:block;width:100%;text-align:center;padding:12px;border-radius:14px;font-weight:600;background:var(--c-soft);color:var(--c1)}
+.c-btn.pri{background:linear-gradient(135deg,var(--c2),var(--c1));color:#fff}
+.c-btn.danger{background:#FBEAEA;color:#C63B3B}
+.c-ok{color:#1D8456!important;font-weight:600}
+.acct .field{width:100%}
 @media (max-width:370px){.de-word{font-size:29px}.de-word.long{font-size:24px}.de-word.xlong{font-size:20px}.vi-sent{font-size:20px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 
 <div class="app"><main id="view"></main></div>
+<div class="chat" id="chat" hidden></div>
+<input type="file" id="c-file" accept="image/*" hidden><input type="file" id="bk-file-in" accept=".json,application/json" hidden>
 
 <nav class="tabbar" aria-label="Chọn mục">
   <div class="tabbar-in">
     <button class="tab" data-action="tab" data-r="vocab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11.5A1.5 1.5 0 0 1 17.5 21h-10A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3z"/><path d="M14 3v5h5"/><path d="M9.5 13h5M9.5 16.5h5"/></svg>Từ vựng</button>
     <button class="tab" data-action="tab" data-r="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="13" height="16" rx="2.5"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg>Thẻ lật</button>
     <button class="tab" data-action="tab" data-r="sents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Đặt câu</button>
+    <button class="tab" data-action="tab" data-r="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-4.7 0-8.5 3.4-8.5 7.7 0 2.3 1.1 4.4 2.9 5.8L5.6 20.5l4-1.7c.8.2 1.6.3 2.4.3 4.7 0 8.5-3.4 8.5-7.7S16.7 3.5 12 3.5z"/></svg>Trò chuyện</button>
     <button class="tab" data-action="tab" data-r="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V7M17 16v-6"/></svg>Tiến độ</button>
   </div>
 </nav>
@@ -10045,44 +10140,220 @@ let state = freshState();
 try { const raw = localStorage.getItem(LS_KEY); if (raw) state = fill(freshState(), JSON.parse(raw)); } catch (e) {}
 function saveLocal(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
 function commit(){ state.updatedAt = Date.now(); saveLocal(); Store.schedule(); }
+/* Cloud copy of progress ("hoctu") and of the chat ("chat"). Backend: the learner's own account (Supabase: any device, any copy of the app),
+   otherwise, inside Claude, Claude's private per-user storage. Newer progress wins; chat messages are merged by id. */
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+async function claudeBackend(){
+  const c = window.claude;
+  if (!c || typeof c.use !== 'function') return null;
+  try {
+    const [db, user] = await Promise.all([c.use('db'), c.use('user')]);
+    if (!db || !user) return null;
+    const uid = await user.id();
+    if (!uid) return null;
+    const ref = k => db.doc('data/users/' + uid + '/' + k);
+    const to = p => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({code:'timeout'}), 10000))]);
+    return {name:'claude', imgs:3,
+      async get(k){ const s = await to(ref(k).get()); return s.exists ? JSON.parse(JSON.stringify(s.data() || {})) : null; },
+      set(k, v){ return to(ref(k).set(v)); }};
+  } catch (e) { return null; }
+}
+/* Progress is merged word by word against the last copy both sides agreed on ("base"):
+   a change made on this device since then wins, otherwise the cloud's value is taken. So a word learned on the PC
+   and a word un-marked on the phone are both kept, and an old open tab can never wipe newer progress. */
+const LS_BASE = 'wortkasten:base';
+function mergeProgress(p, beName){
+  if (!p || typeof p !== 'object') return false;
+  const base = lsGet(LS_BASE + ':' + beName) || {known:{}, sOk:{}};
+  const before = JSON.stringify([state.known, state.sOk, state.learnedAt, state.days, state.settings]);
+  ['known', 'sOk'].forEach(f => {
+    const l = state[f], r = p[f] || {}, b = base[f] || {}, out = {}, ids = {};
+    [l, r, b].forEach(o => Object.keys(o).forEach(id => { ids[id] = 1; }));
+    Object.keys(ids).forEach(id => {
+      if (!Object.prototype.hasOwnProperty.call(f === 'known' ? BY_ID : S_BY_ID, id)) return;
+      const lv = !!l[id], rv = !!r[id], bv = !!b[id];
+      if (lv !== bv ? lv : rv) out[id] = 1;
+    });
+    state[f] = out;
+  });
+  const la = p.learnedAt || {};
+  Object.keys(la).forEach(id => { if (state.known[id] && typeof la[id] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(la[id]) && (!state.learnedAt[id] || state.learnedAt[id] > la[id])) state.learnedAt[id] = la[id]; });
+  const d = p.days || {};
+  Object.keys(d).forEach(day => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+    const a = state.days[day] || {c:0, s:0}, b = d[day] || {};
+    state.days[day] = {c: Math.max(a.c || 0, +b.c || 0), s: Math.max(a.s || 0, +b.s || 0)};
+  });
+  if ((+p.updatedAt || 0) > (state.updatedAt || 0) && p.settings) state.settings = fill(freshState().settings, p.settings);
+  state.updatedAt = Math.max(state.updatedAt || 0, +p.updatedAt || 0);
+  saveLocal();
+  return JSON.stringify([state.known, state.sOk, state.learnedAt, state.days, state.settings]) !== before;
+}
+function sameProgress(p){ return !!p && JSON.stringify([p.known || {}, p.sOk || {}]) === JSON.stringify([state.known, state.sOk]); }
 const Store = {
-  ref:null, writing:false, again:false, timer:null, fails:0,
-  async connect(){
-    const c = window.claude;
-    if (!c || typeof c.use !== 'function') return;
-    try {
-      const [db, user] = await Promise.all([c.use('db'), c.use('user')]);
-      if (!db || !user) return;
-      const uid = await user.id();
-      if (!uid) return;
-      const ref = db.doc('data/users/' + uid + '/hoctu');
-      const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej({code:'timeout'}), 10000))]);
-      this.ref = ref;
-      if (snap.exists){
-        const remote = JSON.parse(JSON.stringify(snap.data() || {}));
-        if ((remote.updatedAt || 0) > (state.updatedAt || 0)){ state = fill(freshState(), remote); saveLocal(); if (!cs && !ss) render(); }
-        else if ((state.updatedAt || 0) > (remote.updatedAt || 0)) this.schedule();
-      } else if (state.updatedAt) this.schedule();
-    } catch (e) {}
+  be:null, t:{}, busy:{}, again:{}, fails:{}, off:{}, last:0, connecting:null,
+  connect(){
+    if (!this.connecting) this.connecting = this._connect().finally(() => { this.connecting = null; });
+    return this.connecting;
   },
-  schedule(){ if (!this.ref) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 1500); },
-  async flush(){
-    if (!this.ref) return;
-    clearTimeout(this.timer); this.timer = null;
-    if (this.writing){ this.again = true; return; }
-    this.writing = true;
-    try { await this.ref.set(JSON.parse(JSON.stringify(state))); this.fails = 0; }
-    catch (e) {
+  async _connect(){
+    this.off = {};
+    let be = Sb.signedIn() ? Sb.backend() : null;
+    if (!be) be = await claudeBackend();
+    if (!be){ this.be = null; return; }
+    try {
+      const [p, c] = await Promise.all([be.get('hoctu'), be.get('chat')]);
+      this.be = be;
+      if (p && typeof p === 'object'){
+        if (mergeProgress(p, be.name) && route !== 'chat' && !cs && !ss) render();
+        if (sameProgress(p)) lsSet(LS_BASE + ':' + be.name, {known: state.known, sOk: state.sOk}); else this.schedule();
+      } else if (state.updatedAt) this.schedule();
+      const changed = c ? mergeChat(c) : false;
+      if (changed && route === 'chat') refreshMsgs(true);
+      if (chat.msgs.length && (!c || changed || (chat.updatedAt || 0) > (+c.updatedAt || 0))) this.schedule('chat');
+      this.last = Date.now(); Sb.err = '';
+      if (route === 'stats') render();
+    } catch (e) {
+      if (be.name === 'sb'){ Sb.err = Sb.say(e); if (e && e.code === 'auth'){ Sb.signOut(); this.be = null; } if (route === 'stats') render(); }
+    }
+  },
+  schedule(k){
+    k = k || 'hoctu';
+    if (!this.be || this.off[k]) return;
+    clearTimeout(this.t[k]); this.t[k] = setTimeout(() => this.flush(k), k === 'chat' ? 2500 : 1500);
+  },
+  pending(){ return Object.keys(this.t).filter(k => this.t[k]); },
+  /* read the cloud copy, merge it in, then write: two devices never overwrite each other */
+  async flush(k){
+    k = k || 'hoctu';
+    const be = this.be;
+    if (!be) return;
+    clearTimeout(this.t[k]); this.t[k] = null;
+    if (this.busy[k]){ this.again[k] = true; return; }
+    this.busy[k] = true;
+    try {
+      const remote = await be.get(k);
+      if (k === 'chat'){
+        if (remote && mergeChat(remote) && route === 'chat') refreshMsgs(false);
+        await be.set(k, chatForCloud(be.imgs));
+      } else {
+        if (remote && mergeProgress(remote, be.name) && route !== 'chat' && !cs && !ss) render();
+        const v = JSON.parse(JSON.stringify(state));
+        await be.set(k, v);
+        lsSet(LS_BASE + ':' + be.name, {known: v.known, sOk: v.sOk});
+      }
+      this.fails[k] = 0; this.last = Date.now();
+    } catch (e) {
       const code = e && e.code;
-      if (code === 'invalid_argument' || code === 'revoked' || code === 'not_granted' || code === 'capability_disabled') this.ref = null;
-      else if (++this.fails < 3) this.again = true;
+      if (k === 'chat' && be.imgs && (code === 'invalid_argument' || e.status === 413)){ be.imgs = 0; this.again[k] = true; }
+      else if (code === 'revoked' || code === 'not_granted' || code === 'capability_disabled' || code === 'auth'){ if (code === 'auth') Sb.signOut(); if (this.be === be) this.be = null; }
+      else if (code === 'invalid_argument') this.off[k] = true;
+      else if ((this.fails[k] = (this.fails[k] || 0) + 1) < 3) this.again[k] = true;
     } finally {
-      this.writing = false;
-      if (this.again){ this.again = false; this.schedule(); }
+      this.busy[k] = false;
+      if (this.again[k]){ this.again[k] = false; this.schedule(k); }
     }
   }
 };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && Store.timer) Store.flush(); });
+/* a word or sentence learned in either copy stays learned (used when an account is first opened here, and for backup files) */
+function unionProgress(src){
+  if (!src || typeof src !== 'object') return {w:0, s:0};
+  const k = src.known || {}, s = src.sOk || {}, la = src.learnedAt || {}, d = src.days || {};
+  let w = 0, n = 0;
+  Object.keys(k).forEach(id => {
+    if (!k[id] || !Object.prototype.hasOwnProperty.call(BY_ID, id)) return;
+    if (!state.known[id]) w++;
+    state.known[id] = 1;
+    if (typeof la[id] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(la[id]) && (!state.learnedAt[id] || state.learnedAt[id] > la[id])) state.learnedAt[id] = la[id];
+  });
+  Object.keys(s).forEach(id => { if (s[id] && Object.prototype.hasOwnProperty.call(S_BY_ID, id) && !state.sOk[id]){ state.sOk[id] = 1; n++; } });
+  if (d && typeof d === 'object') Object.keys(d).forEach(day => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+    const a = state.days[day] || {c:0, s:0}, b = d[day] || {};
+    state.days[day] = {c: Math.max(a.c || 0, +b.c || 0), s: Math.max(a.s || 0, +b.s || 0)};
+  });
+  commit();
+  return {w, s:n};
+}
+
+/* the learner's own account: Supabase Auth + one table, called over plain HTTPS (no library).
+   Table: user_data(user_id uuid, key text, value jsonb, updated_at timestamptz), primary key (user_id, key), row level security: user_id = auth.uid().
+   SB_URL and SB_KEY are the project's public address and public (anon) key: safe to ship, every row is locked to its owner. */
+const SB_URL = '', SB_KEY = '';
+const LS_SB = 'wortkasten:sb';
+const Sb = {
+  err:'', fresh:false,
+  cfg(){
+    if (SB_URL && SB_KEY) return {url:SB_URL, key:SB_KEY, fixed:true};
+    const c = lsGet(LS_SB + ':cfg');
+    return c && c.url && c.key ? c : null;
+  },
+  sess(){ return lsGet(LS_SB + ':sess'); },
+  signedIn(){ const s = this.sess(); return !!(this.cfg() && s && s.uid); },
+  async call(path, opts, auth){
+    opts = opts || {};
+    const c = this.cfg(); if (!c) throw {code:'nocfg'};
+    const h = Object.assign({apikey: c.key, 'Content-Type': 'application/json'}, opts.headers || {});
+    h.Authorization = 'Bearer ' + (auth === false ? c.key : await this.token());
+    let r;
+    try { r = await fetch(c.url + path, {method: opts.method || 'GET', headers: h, body: opts.body}); }
+    catch (e) { throw {code:'network'}; }
+    const txt = await r.text(); let j = null;
+    try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!r.ok) throw {code: r.status === 401 && auth !== false ? 'auth' : 'http', status: r.status, msg: String((j && (j.msg || j.error_description || j.message || j.error || '')) || '') + (j && (j.code || j.error_code) ? ' [' + (j.code || j.error_code) + ']' : '')};
+    return j;
+  },
+  refreshing:null,
+  async token(){
+    const s = this.sess(); if (!s) throw {code:'auth'};
+    if (Date.now() < s.exp - 60000) return s.at;
+    /* one refresh at a time: a refresh token works only once */
+    if (!this.refreshing) this.refreshing = (async () => {
+      let j;
+      try { j = await this.call('/auth/v1/token?grant_type=refresh_token', {method:'POST', body: JSON.stringify({refresh_token: s.rt})}, false); }
+      catch (e) { if (e.status === 400 || e.status === 401){ this.signOut(); throw {code:'auth'}; } throw e.code === 'network' ? e : {code:'http', status: e.status, msg: e.msg}; }
+      this.save(j, s.email); return j.access_token;
+    })().finally(() => { this.refreshing = null; });
+    return this.refreshing;
+  },
+  save(j, email){ lsSet(LS_SB + ':sess', {at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user && j.user.id, email: (j.user && j.user.email) || email}); },
+  async signIn(email, pw){ const j = await this.call('/auth/v1/token?grant_type=password', {method:'POST', body: JSON.stringify({email, password: pw})}, false); this.save(j, email); this.fresh = true; },
+  async signUp(email, pw){
+    const j = await this.call('/auth/v1/signup', {method:'POST', body: JSON.stringify({email, password: pw})}, false);
+    if (j && j.access_token){ this.save(j, email); this.fresh = true; return true; }
+    /* Supabase answers an already used email with a user that has no identities */
+    if (j && j.user && Array.isArray(j.user.identities) && !j.user.identities.length) throw {code:'http', msg:'user_already_exists'};
+    if (j && Array.isArray(j.identities) && !j.identities.length) throw {code:'http', msg:'user_already_exists'};
+    return false;
+  },
+  signOut(){ try { localStorage.removeItem(LS_SB + ':sess'); localStorage.removeItem('wortkasten:base:sb'); } catch (e) {} },
+  say(e){
+    const m = (e && e.msg) || '';
+    if (e && e.code === 'network') return 'Không kết nối được. Hãy kiểm tra mạng rồi thử lại.';
+    if (e && e.code === 'auth') return 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.';
+    if (/invalid login|invalid_credentials/i.test(m)) return 'Sai email hoặc mật khẩu.';
+    if (/not confirmed|email_not_confirmed/i.test(m)) return 'Email chưa được xác nhận. Hãy mở thư của Supabase và bấm vào link xác nhận, rồi đăng nhập lại.';
+    if (/already registered|user_already_exists/i.test(m)) return 'Email này đã có tài khoản. Hãy bấm Đăng nhập.';
+    if (/password/i.test(m)) return 'Mật khẩu cần ít nhất 6 ký tự.';
+    if (/rate limit|over_email_send_rate_limit|too many/i.test(m)) return 'Bạn thử quá nhiều lần. Hãy đợi vài phút rồi thử lại.';
+    if (/relation|does not exist|42P01|PGRST20|Could not find the table/i.test(m)) return 'Tài khoản đã mở nhưng chưa tạo bảng dữ liệu. Hãy chạy đoạn lệnh SQL trong hướng dẫn.';
+    return 'Chưa đồng bộ được' + (m ? ': ' + m : '.') ;
+  },
+  backend(){
+    const self = this, merge = this.fresh; this.fresh = false;
+    const uid = () => (self.sess() || {}).uid;
+    return {name:'sb', merge, imgs:4,
+      async get(k){ const rows = await self.call('/rest/v1/user_data?select=value&key=eq.' + k + '&user_id=eq.' + uid()); return rows && rows[0] ? rows[0].value : null; },
+      async set(k, v){ await self.call('/rest/v1/user_data?on_conflict=user_id,key', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify({user_id: uid(), key: k, value: v, updated_at: new Date().toISOString()})}); }};
+  }
+};
+let lastPull = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') Store.pending().forEach(k => Store.flush(k));
+  /* the home-screen app is rarely restarted: fetch the other devices' changes when it comes back */
+  else if (Date.now() - lastPull > 30000){ lastPull = Date.now(); Store.connect(); }
+});
 
 /* ---------- German speech ---------- */
 /* Only real German voices are used. iOS novelty voices (Eloquence: Eddy, Rocko, Grandma…) sound robotic and are skipped.
@@ -10623,12 +10894,13 @@ function diffHtml(ops){
 }
 
 /* ---------- routing ---------- */
-const ROUTES = ['intro', 'vocab', 'cards', 'sents', 'stats'];
+const ROUTES = ['intro', 'vocab', 'cards', 'sents', 'chat', 'stats'];
 let route = ROUTES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'intro';
 let cs = null, ss = null, vs = null;
 const ps = {open:{}};
 function setRoute(r){
   stopAudio();
+  if (r === 'chat' && route !== 'chat'){ cv.from = route === 'intro' ? 'vocab' : route; cv.page = 'chat'; }
   route = r;
   if (location.hash.slice(1) !== r){ try { history.replaceState(null, '', '#' + r); } catch (e) { location.hash = r; } }
   render(); window.scrollTo(0, 0);
@@ -10639,6 +10911,13 @@ function render(){
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.r === route ? 'page' : 'false'));
   const v = $('#view');
   document.body.classList.toggle('on-intro', route === 'intro');
+  document.body.classList.toggle('on-chat', route === 'chat');
+  if (route === 'chat'){
+    /* already open: update in place, so the keyboard and the scroll position stay */
+    if (!chatRoot().hidden && chatRoot().dataset.page === cv.page && cv.page === 'chat') refreshMsgs(false); else renderChat();
+    return;
+  }
+  closePicker(); chatRoot().hidden = true; chatRoot().innerHTML = '';
   if (route === 'intro') v.innerHTML = viewIntro();
   else if (route === 'stats') v.innerHTML = viewStats();
   else if (route === 'vocab'){ v.innerHTML = vs ? viewFile() : viewVocabHome(); if (vs && vs.mode === 'pdf') showPdf(vs.f); }
@@ -10709,6 +10988,7 @@ function viewIntro(){
     ['Từ vựng', 'Xem các file từ mới A1, A2, B1, nghe giọng người Đức đọc từng từ.'],
     ['Thẻ lật', 'Học thuộc từ theo hai chiều: Đức sang Việt và Việt sang Đức.'],
     ['Đặt câu', 'Dịch câu sang tiếng Đức với từ mới, app sửa lỗi cho bạn.'],
+    ['Trò chuyện', 'Nhắn tin tiếng Đức với Christine, cô bạn ở Berlin. Cô ấy trả lời và sửa lỗi nhẹ nhàng cho bạn.'],
     ['Tiến độ', 'Xem hôm nay học được bao nhiêu từ, bài nào còn từ chưa thuộc.']
   ];
   return '<section class="intro">' +
@@ -10793,6 +11073,8 @@ function backupHtml(){
     '<button class="btn btn-text" data-action="bk-toggle" aria-expanded="' + bk.open + '">' + (bk.open ? 'Đóng phần dán mã' : 'Dán mã tiến độ từ máy khác') + '</button>' +
     (bk.open ? '<label class="sr" for="bk-in">Dán mã tiến độ</label><textarea id="bk-in" class="field mono" rows="4" placeholder="Dán mã bắt đầu bằng WK1. vào đây" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' + esc(bk.draft) + '</textarea>' +
       '<button class="btn btn-primary" data-action="bk-apply">Khôi phục tiến độ</button>' : '') +
+    '<p class="vb-note">Sao lưu toàn bộ (tiến độ, cuộc trò chuyện và ảnh) ra một file. Mở file này ở bản app khác để chuyển hết sang.</p>' +
+    '<div class="rate"><button class="btn btn-ghost" data-action="bk-file">Lưu toàn bộ ra file</button><button class="btn btn-ghost" data-action="bk-open">Mở file sao lưu</button></div>' +
     (bk.msg ? '<p class="vb-note" role="status">' + esc(bk.msg) + '</p>' : '') +
   '</section>';
 }
@@ -10842,7 +11124,7 @@ function viewStats(){
     '<section class="setting col" aria-label="Tổng cộng ' + curLvl().k + '"><div class="vb-head"><div><b>Tổng cộng ' + curLvl().k + '</b><span>' + knownAll + '/' + lvlWords.length + ' từ đã thuộc</span></div><span class="pct">' + pctAll + '%</span></div>' +
       '<span class="bar wide"><i style="width:' + pctAll + '%"></i></span></section>' +
     '<section class="group"><h2 class="group-t">Từng bài · chạm để xem từ chưa thuộc</h2><div class="stack">' + lessons + '</div></section>' +
-    backupHtml();
+    acctHtml() + backupHtml();
 }
 
 function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
@@ -11454,13 +11736,599 @@ function viewSentsDone(){
     '</div>';
 }
 function insertKey(ch){
-  const inp = $('#de-in') || $('#fix-in') || $('#sent-in'); if (!inp) return;
+  const inp = (route === 'chat' ? $('#chat-in') : null) || $('#de-in') || $('#fix-in') || $('#sent-in'); if (!inp) return;
   const a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, b = inp.selectionEnd == null ? a : inp.selectionEnd;
   inp.value = inp.value.slice(0, a) + ch + inp.value.slice(b);
   try { inp.setSelectionRange(a + 1, a + 1); } catch (_) {}
   inp.focus();
+  if (inp.id === 'chat-in'){ cv.draft = inp.value; sizeInput(); }
   if (inp.id === 'sent-in' && ss) ss.draft = inp.value;
   if (inp.id === 'fix-in' && ss && ss.res) ss.res.fixDraft = inp.value;
+}
+
+/* ---------- Trò chuyện: chatting with Christine, an AI friend in Berlin ----------
+   Messages live on this device (localStorage) and in the learner's own cloud copy, never in the public app.
+   Replies come from Claude when the app runs inside Claude, otherwise from Google Gemini with the learner's own free key. */
+const C_AV = 'data:image/jpeg;base64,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';
+const LS_CHAT = 'wortkasten:chat';
+const REACTS = ['❤️', '😆', '😮', '😢', '😠', '👍'];
+const COLORS = [['pink', '#E8467F', 'Hồng'], ['blue', '#0A7CFF', 'Xanh dương'], ['purple', '#7B4BE0', 'Tím'], ['green', '#14935E', 'Xanh lá'], ['orange', '#E8641B', 'Cam']];
+const CHAT_MAX = 400, IMG_MAX = 24;
+const IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.2-2h4.6l1.2 2"/></svg>';
+const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>';
+const SPK_S = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+function freshChat(){ return {v:1, updatedAt:0, clearedAt:0, msgs:[], prefs:{color:'pink', avMe:'', avC:'', gk:'', pAt:0}}; }
+function cleanMsg(m){
+  if (!m || typeof m !== 'object' || typeof m.id !== 'string' || !(m.from === 'me' || m.from === 'c') || !(+m.t > 0)) return null;
+  const o = {id: m.id.slice(0, 40), t: +m.t, from: m.from, text: String(m.text || '').slice(0, 2000), u: +m.u || 0};
+  if (typeof m.img === 'string' && IMG_RE.test(m.img)) o.img = m.img;
+  if (m.hadImg || o.img) o.hadImg = 1;
+  if (m.vi) o.vi = String(m.vi).slice(0, 2000);
+  if (REACTS.indexOf(m.r) >= 0) o.r = m.r;
+  if (m.seen) o.seen = 1;
+  if (m.ans) o.ans = 1;
+  if (m.fix && typeof m.fix === 'object') o.fix = {sai: String(m.fix.sai || '').slice(0, 400), dung: String(m.fix.dung || '').slice(0, 400), why: String(m.fix.why || '').slice(0, 600)};
+  return o;
+}
+function cleanPrefs(p, base){
+  base = base || freshChat().prefs;
+  if (!p || typeof p !== 'object') return base;
+  return {color: COLORS.some(c => c[0] === p.color) ? p.color : base.color,
+    avMe: typeof p.avMe === 'string' && IMG_RE.test(p.avMe) ? p.avMe : (p.avMe === '' ? '' : base.avMe),
+    avC: typeof p.avC === 'string' && IMG_RE.test(p.avC) ? p.avC : (p.avC === '' ? '' : base.avC),
+    gk: typeof p.gk === 'string' && /^[A-Za-z0-9_\-]{20,120}$/.test(p.gk) ? p.gk : (p.gk === '' ? '' : base.gk),
+    pAt: +p.pAt || 0};
+}
+let chat = freshChat();
+(function(){
+  const c = lsGet(LS_CHAT);
+  if (c && Array.isArray(c.msgs)){ chat.updatedAt = +c.updatedAt || 0; chat.clearedAt = +c.clearedAt || 0; chat.msgs = c.msgs.map(cleanMsg).filter(Boolean); chat.prefs = cleanPrefs(c.prefs); }
+})();
+function trimChat(){
+  chat.msgs = chat.msgs.filter(m => m.t > (chat.clearedAt || 0));
+  if (chat.msgs.length > CHAT_MAX) chat.msgs = chat.msgs.slice(-CHAT_MAX);
+  let n = 0;
+  for (let i = chat.msgs.length - 1; i >= 0; i--) if (chat.msgs[i].img && ++n > IMG_MAX) delete chat.msgs[i].img;
+}
+function storeChat(){
+  trimChat();
+  for (let tries = 0; tries < 6; tries++){
+    try { localStorage.setItem(LS_CHAT, JSON.stringify(chat)); return; }
+    catch (e) {
+      /* phone storage is full: drop the oldest photos first */
+      const withImg = chat.msgs.filter(m => m.img);
+      if (!withImg.length) return;
+      withImg.slice(0, Math.max(1, Math.ceil(withImg.length / 2))).forEach(m => { delete m.img; });
+    }
+  }
+}
+function saveChat(){ chat.updatedAt = Date.now(); storeChat(); Store.schedule('chat'); }
+function setPrefs(p){ Object.assign(chat.prefs, p); chat.prefs.pAt = Date.now(); saveChat(); }
+/* the cloud copy keeps only the newest photos, so it stays small */
+function chatForCloud(keep){
+  let n = 0; const msgs = [];
+  for (let i = chat.msgs.length - 1; i >= 0; i--){
+    const m = Object.assign({}, chat.msgs[i]);
+    if (m.img && ++n > (keep || 0)) delete m.img;
+    msgs.unshift(m);
+  }
+  return {v:1, updatedAt: chat.updatedAt, clearedAt: chat.clearedAt, msgs, prefs: chat.prefs};
+}
+/* returns true when something changed here */
+function mergeChat(r){
+  if (!r || typeof r !== 'object' || !Array.isArray(r.msgs)) return false;
+  const sig = () => chat.msgs.map(m => m.id + (m.u || 0) + (m.img ? 'i' : '')).join() + '|' + chat.prefs.pAt + '|' + chat.clearedAt;
+  const before = sig();
+  chat.clearedAt = Math.max(chat.clearedAt || 0, +r.clearedAt || 0);
+  const map = {};
+  chat.msgs.forEach(m => { map[m.id] = m; });
+  r.msgs.forEach(x => {
+    const m = cleanMsg(x); if (!m) return;
+    const a = map[m.id];
+    if (!a) map[m.id] = m;
+    else if ((m.u || 0) > (a.u || 0)){ if (!m.img && a.img) m.img = a.img; map[m.id] = m; }
+    else if (!a.img && m.img) a.img = m.img;
+  });
+  chat.msgs = Object.keys(map).map(k => map[k]).sort((a, b) => a.t - b.t);
+  if (r.prefs && (+r.prefs.pAt || 0) > (chat.prefs.pAt || 0)) chat.prefs = cleanPrefs(r.prefs, chat.prefs);
+  chat.updatedAt = Math.max(chat.updatedAt || 0, +r.updatedAt || 0);
+  storeChat();
+  return sig() !== before;
+}
+
+const cv = {page:'chat', pick:null, busy:false, again:false, err:'', open:{}, pend:null, draft:'', from:'vocab', fileFor:'send', keyMsg:'', keyBusy:false};
+const uid8 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function avMe(cls){ return chat.prefs.avMe ? '<img class="av ' + cls + '" src="' + chat.prefs.avMe + '" alt="">' : '<span class="av av-me ' + cls + '" aria-hidden="true">Bạn</span>'; }
+function avC(cls){ return '<img class="av ' + cls + '" src="' + (chat.prefs.avC || C_AV) + '" alt="">'; }
+function hm(d){ return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function dayLabel(t){
+  const d = new Date(t), now = new Date(), y = new Date(now.getTime() - 864e5);
+  if (dayKey(d) === dayKey(now)) return 'Hôm nay ' + hm(d);
+  if (dayKey(d) === dayKey(y)) return 'Hôm qua ' + hm(d);
+  return d.getDate() + '/' + (d.getMonth() + 1) + (d.getFullYear() !== now.getFullYear() ? '/' + d.getFullYear() : '') + ' ' + hm(d);
+}
+function bubHtml(m){
+  const inner = (m.img ? '<img class="c-photo" src="' + m.img + '" alt="' + (m.from === 'me' ? 'Ảnh bạn gửi' : 'Ảnh') + '">' : (m.hadImg ? '<div class="bub">📷 Ảnh cũ đã được dọn cho nhẹ máy</div>' : '')) +
+    (m.text ? '<div class="bub" lang="de">' + esc(m.text) + '</div>' : '');
+  return '<div class="bw' + (m.r ? ' has-r' : '') + (cv.pick === m.id ? ' held' : '') + '" data-mid="' + esc(m.id) + '">' + inner +
+    (m.r ? '<span class="react" aria-label="Cảm xúc: ' + m.r + '">' + m.r + '</span>' : '') + '</div>';
+}
+function fixHtml(f){
+  return '<div class="c-fix"><p class="t">Sửa nhẹ</p>' +
+    (f.sai || f.dung ? '<p>' + (f.sai ? '<s>' + esc(f.sai) + '</s> → ' : '') + '<b lang="de">' + esc(f.dung) + '</b></p>' : '') +
+    (f.why ? '<p>' + esc(f.why) + '</p>' : '') + '</div>';
+}
+function groupHtml(g){
+  const mine = g[0].from === 'me', last = g.length - 1;
+  let h = '<div class="c-grp ' + (mine ? 'c-me' : 'c-them') + '">';
+  g.forEach((m, i) => {
+    const av = i === last ? (mine ? avMe('sm') : avC('sm')) : '<span class="c-sp"></span>';
+    h += '<div class="c-line">' + (mine ? bubHtml(m) + av : av + bubHtml(m)) + '</div>';
+    if (mine && (m.fix || (m.seen && m.hadImg))) h += '<div class="c-sub">' + (m.seen && m.hadImg ? '<span class="c-seen">Christine đã xem ảnh ✓</span>' : '') + (m.fix ? fixHtml(m.fix) : '') + '</div>';
+  });
+  if (!mine){
+    const k = g[0].id, open = !!cv.open[k], vi = g.map(m => m.vi).filter(Boolean);
+    h += '<div class="c-sub"><div class="c-tools"><button class="c-tool say" data-action="c-say" data-g="' + esc(k) + '">' + SPK_S + 'Nghe</button>' +
+      (vi.length ? '<button class="c-tool" data-action="c-tr" data-g="' + esc(k) + '" aria-expanded="' + open + '">' + (open ? 'Ẩn dịch' : 'Dịch') + '</button>' : '') + '</div>' +
+      (open ? vi.map(v => '<p class="c-vi">' + esc(v) + '</p>').join('') : '') + '</div>';
+  }
+  return h + '</div>';
+}
+function groups(){
+  const M = chat.msgs, out = [];
+  for (let i = 0; i < M.length;){
+    let j = i + 1;
+    while (j < M.length && M[j].from === M[i].from && M[j].t - M[j - 1].t < 3600e3) j++;
+    out.push(M.slice(i, j)); i = j;
+  }
+  return out;
+}
+function msgsHtml(){
+  let h = '', lastT = 0;
+  groups().forEach(g => {
+    if (g[0].t - lastT > 3600e3) h += '<p class="c-day">' + dayLabel(g[0].t) + '</p>';
+    lastT = g[g.length - 1].t;
+    h += groupHtml(g);
+  });
+  if (cv.busy) h += '<div class="c-grp c-them"><div class="c-line">' + avC('sm') + '<div class="typing" aria-label="Christine đang nhập"><i></i><i></i><i></i></div></div></div>';
+  if (cv.err) h += '<div class="c-note" role="status"><span>' + esc(cv.err) + '</span><span class="c-tools">' +
+    (cv.err === NEED_KEY || /khóa/i.test(cv.err) ? '<button class="c-tool" data-action="c-set">Mở cài đặt</button>' : '') +
+    (cv.err !== NEED_KEY ? '<button class="c-tool" data-action="c-retry">Thử lại</button>' : '') + '</span></div>';
+  return h;
+}
+const NEED_KEY = 'Để Christine trả lời, hãy dán khóa Gemini miễn phí trong cài đặt (chạm vào tên Christine ở trên). Chỉ mất 1 phút.';
+function pendHtml(){
+  return cv.pend ? '<div class="c-pend"><img src="' + cv.pend + '" alt="Ảnh sắp gửi"><span>Ảnh sẽ được gửi kèm tin nhắn</span><button data-action="c-unpend">Bỏ ảnh</button></div>' : '';
+}
+function chatMainHtml(){
+  return '<div class="chat-in"><header class="c-top"><button class="c-back" data-action="c-exit" aria-label="Thoát trò chuyện">' + BACK + '</button>' +
+    '<button class="c-who" data-action="c-set" aria-label="Cài đặt trò chuyện với Christine">' + avC('lg') +
+    '<span class="c-name"><b>Christine<i aria-hidden="true">›</i></b><span><i class="c-dot"></i>Berlin · đang hoạt động</span></span></button>' +
+    '<span class="c-lvl" id="c-lvl">' + curLvl().k + '</span></header>' +
+    '<div class="c-msgs" id="c-msgs">' + msgsHtml() + '</div>' +
+    '<footer class="c-compose"><div id="c-pend">' + pendHtml() + '</div>' +
+    '<div class="c-keys">' + ['ä', 'ö', 'ü', 'ß'].map(k => '<button class="key" data-action="key" data-ch="' + k + '" aria-label="Chèn ' + k + '">' + k + '</button>').join('') + '</div>' +
+    '<div class="c-row"><button class="c-cam" data-action="c-cam" aria-label="Gửi ảnh">' + CAM + '</button>' +
+    '<label class="sr" for="chat-in">Tin nhắn cho Christine</label><textarea id="chat-in" rows="1" placeholder="Viết tin nhắn tiếng Đức…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send">' + esc(cv.draft) + '</textarea>' +
+    '<button class="c-send" data-action="c-send" aria-label="Gửi">' + SEND + '</button></div></footer></div>';
+}
+function chatSetHtml(){
+  const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+  const gk = chat.prefs.gk;
+  return '<div class="chat-in"><header class="c-top"><button class="c-back" data-action="c-set-back" aria-label="Quay lại trò chuyện">' + BACK + '</button>' +
+    '<span class="c-name"><b>Cài đặt trò chuyện</b></span></header><div class="c-set">' +
+    '<section class="c-card"><h2>Ảnh đại diện</h2><div class="c-avs">' +
+      '<button class="c-avpick" data-action="c-av" data-who="me">' + avMe('xl') + 'Bạn<span>Đổi ảnh</span></button>' +
+      '<button class="c-avpick" data-action="c-av" data-who="c">' + avC('xl') + 'Christine<span>Đổi ảnh</span></button></div>' +
+      (chat.prefs.avC ? '<button class="c-btn" data-action="c-av-reset">Dùng lại ảnh gốc của Christine</button>' : '') + '</section>' +
+    '<section class="c-card"><h2>Màu đoạn chat</h2><div class="c-colors">' +
+      COLORS.map(c => '<button class="c-color" style="background:' + c[1] + '" data-action="c-color" data-v="' + c[0] + '" aria-pressed="' + (chat.prefs.color === c[0]) + '" aria-label="' + c[2] + '"></button>').join('') + '</div></section>' +
+    '<section class="c-card"><h2>Bộ não của Christine</h2>' +
+      (inClaude ? '<p>Trong Claude, Christine dùng Claude để trả lời. Khi dùng bản app trên điện thoại (GitHub), Christine dùng khóa Gemini miễn phí bên dưới.</p>' : '') +
+      (gk ? '<p class="c-ok">Đã lưu khóa Gemini ✓ (…' + esc(gk.slice(-4)) + ')</p><button class="c-btn" data-action="c-key-del">Xóa khóa này</button>'
+        : '<p>Lấy khóa miễn phí của Google (1 phút, không cần thẻ):<br>1. Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> và đăng nhập Google.<br>2. Bấm <b>Create API key</b>, rồi sao chép khóa.<br>3. Dán vào ô dưới và bấm Lưu.</p>' +
+          '<label class="sr" for="c-key">Khóa Gemini</label><input id="c-key" class="c-field" type="text" placeholder="Dán khóa bắt đầu bằng AIza…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
+          '<button class="c-btn pri" data-action="c-key-save"' + (cv.keyBusy ? ' disabled' : '') + '>' + (cv.keyBusy ? 'Đang kiểm tra…' : 'Lưu khóa') + '</button>') +
+      (cv.keyMsg ? '<p role="status">' + esc(cv.keyMsg) + '</p>' : '') +
+      '<p>Khóa chỉ lưu trong máy bạn và tài khoản của bạn. Gói miễn phí của Google có giới hạn số tin mỗi ngày, đủ để trò chuyện hằng ngày.</p></section>' +
+    '<section class="c-card"><h2>Riêng tư</h2><p>Cuộc trò chuyện và ảnh chỉ lưu trên máy này và trong tài khoản của bạn. Người khác mở app không xem được.</p>' +
+      '<button class="c-btn danger" data-action="c-clear">Xóa cuộc trò chuyện</button></section>' +
+  '</div></div>';
+}
+function greet(){
+  if (chat.msgs.length) return;
+  const t = Date.now();
+  chat.msgs.push({id: uid8(), t, from:'c', text:'Hey! 👋 Ich bin Christine.', vi:'Chào bạn! 👋 Mình là Christine.'},
+    {id: uid8(), t: t + 1, from:'c', text:'Ich wohne in Berlin. Und du? Wie heißt du? 😊', vi:'Mình sống ở Berlin. Còn bạn? Bạn tên là gì? 😊'});
+  saveChat();
+}
+function chatRoot(){ return $('#chat'); }
+function renderChat(){
+  const root = chatRoot();
+  root.hidden = false; root.dataset.c = chat.prefs.color || 'pink';
+  if (cv.page === 'chat') greet();
+  root.innerHTML = cv.page === 'set' ? chatSetHtml() : chatMainHtml();
+  root.dataset.page = cv.page;
+  fitChat();
+  if (cv.page === 'chat'){ sizeInput(); toBottom(true); }
+}
+function toBottom(force){
+  const box = $('#c-msgs'); if (!box) return;
+  const go = () => { box.scrollTop = box.scrollHeight; };
+  go();
+  box.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', go, {once:true}); });
+  if (force) setTimeout(go, 60);
+}
+function refreshMsgs(scroll){
+  const box = $('#c-msgs');
+  if (!box || route !== 'chat' || cv.page !== 'chat') return;
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  box.innerHTML = msgsHtml();
+  const l = $('#c-lvl'); if (l) l.textContent = curLvl().k;
+  if (scroll || near) toBottom();
+}
+function sizeInput(){ const i = $('#chat-in'); if (!i) return; i.style.height = 'auto'; i.style.height = Math.min(120, i.scrollHeight) + 'px'; i.style.overflowY = i.scrollHeight > 120 ? 'auto' : 'hidden'; }
+/* iPhone: keep the input above the keyboard */
+function fitChat(){
+  const r = chatRoot(), vv = window.visualViewport;
+  if (!r || r.hidden || !vv) return;
+  r.style.height = vv.height + 'px'; r.style.top = vv.offsetTop + 'px';
+}
+if (window.visualViewport){
+  ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, () => { if (route === 'chat'){ fitChat(); if (t === 'resize') toBottom(); } }));
+}
+
+/* ----- photos ----- */
+function loadImg(file){
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { res(im); setTimeout(() => URL.revokeObjectURL(u), 2000); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); };
+    im.src = u;
+  });
+}
+function toJpeg(im, max, q, square){
+  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+  let sx = 0, sy = 0, sw = w, sh = h;
+  if (square){ const s = Math.min(w, h); sx = (w - s) / 2; sy = h > w ? (h - s) * 0.15 : 0; sw = sh = s; }
+  const k = Math.min(1, max / Math.max(sw, sh)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const d = c.toDataURL('image/jpeg', q); c.width = c.height = 0;
+  return d;
+}
+async function onPickImage(file){
+  if (!file) return;
+  if (!/^image\//.test(file.type || 'image/')){ toast('Hãy chọn một tấm ảnh'); return; }
+  let im;
+  try { im = await loadImg(file); } catch (e) { toast('Không mở được ảnh này. Hãy chọn ảnh khác.'); return; }
+  if (cv.fileFor === 'send'){
+    cv.pend = toJpeg(im, 800, 0.66, false);
+    const p = $('#c-pend'); if (p) p.innerHTML = pendHtml();
+    const i = $('#chat-in'); if (i) i.focus();
+  } else {
+    const d = toJpeg(im, 240, 0.82, true);
+    setPrefs(cv.fileFor === 'me' ? {avMe: d} : {avC: d});
+    renderChat();
+  }
+}
+
+/* ----- Christine's brain ----- */
+const LVL_STYLE = {
+  A1:'A1: rất đơn giản. Câu ngắn 3–8 từ, thì hiện tại, từ vựng thông dụng hằng ngày (Familie, Essen, Wohnen, Arbeit, Freizeit, Wetter). Tránh Nebensatz và Präteritum (trừ war/hatte).',
+  A2:'A2: câu đơn giản, có thể dùng Perfekt, weil/dass/wenn, so sánh, từ vựng đời sống. Câu tối đa khoảng 12 từ.',
+  B1:'B1: tiếng Đức đời thường tự nhiên, có thể dùng Nebensatz, Konjunktiv II lịch sự, thành ngữ phổ biến, ít tiếng lóng.'
+};
+function chatPrompt(){
+  const M = chat.msgs.slice(-24);
+  /* the learner's messages Christine has not answered yet */
+  const fresh = M.filter(m => m.from === 'me' && !m.ans);
+  const picM = fresh.filter(m => m.img).slice(-3);
+  const imgs = picM.map(m => m.img);
+  let n = 0;
+  const lines = M.map(m => {
+    const who = m.from === 'me' ? 'Bạn' + (!m.ans ? ' (tin mới)' : '') : 'Christine';
+    const pic = m.from === 'me' && m.hadImg ? (picM.indexOf(m) >= 0 ? ' [gửi ảnh ' + (++n) + ' – xem ảnh đính kèm]' : ' [đã gửi một ảnh]') : '';
+    return who + ':' + pic + (m.text ? ' ' + m.text : '');
+  });
+  const now = new Date();
+  const sys = [
+    'Bạn là Christine: cô gái người Đức sinh năm 2000, đang sống ở Berlin. Dịu dàng, thông minh, kiên nhẫn, ấm áp, hơi tinh nghịch. Bạn đang nhắn tin Messenger với một người bạn thân người Việt đang học tiếng Đức.',
+    'Cách nhắn: tự nhiên, trẻ trung, gần gũi như bạn thân, xưng "du", thỉnh thoảng dùng emoji. Không giảng bài, không nói như giáo viên. Hay hỏi lại để câu chuyện tiếp tục, kể cả chuyện của bạn (Berlin, công việc, bạn bè, cuối tuần, đồ ăn…), các chi tiết bịa ra phải nhất quán với những gì đã nói.',
+    'Trả lời bằng 1–3 tin ngắn (mỗi tin tối đa 2 câu), như người thật nhắn tin. Luôn viết tiếng Đức, kể cả khi bạn kia viết tiếng Việt hay tiếng Anh (khi đó giúp họ nói câu đó bằng tiếng Đức).',
+    'Trình độ tiếng Đức phải dùng: ' + (LVL_STYLE[curLvl().k] || LVL_STYLE.A1),
+    'Nếu có ảnh: nhìn kỹ và nói cụ thể điều bạn thấy (nơi chốn, món ăn, người, thời tiết, chữ trong ảnh), rồi phản ứng như một người bạn.',
+    'Sửa lỗi: chỉ xét các tin của bạn kia có ghi (tin mới). Nếu có lỗi thật (ngữ pháp, chính tả, chọn từ, viết hoa danh từ, thiếu ä/ö/ü/ß, mạo từ, đuôi, trật tự từ) thì điền "sua" cho lỗi quan trọng nhất; bỏ qua dấu câu. Nếu đúng hết hoặc họ không viết tiếng Đức thì "sua": null. Đừng nhắc lại lỗi trong tin nhắn trò chuyện.',
+    'Thỉnh thoảng (khoảng 1/3 số lần, khi hợp cảm xúc) thả một biểu tượng cảm xúc vào tin mới nhất của bạn kia: một trong ❤️ 😆 😮 😢 😠 👍; nếu không thì "".',
+    'Bây giờ ở Berlin là khoảng ' + now.toLocaleString('de-DE', {timeZone:'Europe/Berlin', weekday:'long', hour:'2-digit', minute:'2-digit'}) + '.',
+    'Chỉ trả lời bằng một đối tượng JSON: {"tin":[{"de":"tin tiếng Đức","vi":"bản dịch tiếng Việt tự nhiên"}],"sua":null hoặc {"sai":"đoạn sai, chép nguyên văn","dung":"đoạn đúng","giai_thich":"giải thích ngắn, thân thiện bằng tiếng Việt"},"tha_tim":""}'
+  ].join('\n');
+  return {sys, user: 'Cuộc trò chuyện (mới nhất ở cuối):\n' + lines.join('\n') + '\n\nHãy viết các tin trả lời tiếp theo của Christine.', imgs, ids: fresh.map(m => m.id), picIds: picM.map(m => m.id)};
+}
+function parseLoose(t){
+  if (t && typeof t === 'object') return t;
+  t = String(t || '').replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b <= a) throw {code:'bad_shape'};
+  try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { throw {code:'bad_shape'}; }
+}
+function cleanReply(v){
+  v = parseLoose(v);
+  const tin = (Array.isArray(v.tin) ? v.tin : []).map(x => typeof x === 'string' ? {de: x, vi: ''} : x)
+    .filter(x => x && typeof x.de === 'string' && x.de.trim()).slice(0, 3)
+    .map(x => ({de: x.de.trim().slice(0, 600), vi: String(x.vi || '').trim().slice(0, 600)}));
+  if (!tin.length) throw {code:'bad_shape'};
+  const s = v.sua && typeof v.sua === 'object' && (v.sua.dung || v.sua.giai_thich) ? {sai: String(v.sua.sai || ''), dung: String(v.sua.dung || ''), why: String(v.sua.giai_thich || '')} : null;
+  return {tin, sua: s, r: REACTS.indexOf(v.tha_tim) >= 0 ? v.tha_tim : ''};
+}
+function dataUrlBlob(d){
+  const i = d.indexOf(','), bin = atob(d.slice(i + 1)), a = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);
+  return new Blob([a], {type: d.slice(5, d.indexOf(';'))});
+}
+async function claudeReply(smp, p){
+  let images = [];
+  if (p.imgs.length){ try { const lim = smp.limits ? await smp.limits() : null; if (lim && lim.images) images = p.imgs.map(dataUrlBlob); } catch (e) {} }
+  const text = p.sys + '\n\n' + p.user + (p.imgs.length && !images.length ? '\n(Lưu ý: bạn không xem được ảnh lần này; hãy hỏi bạn kia ảnh có gì.)' : '');
+  const opts = {modelTier:'default', cache:false};
+  if (images.length) opts.images = images;
+  return cleanReply(await smp.json(text, opts));
+}
+const GEM_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+async function geminiCall(key, model, body){
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
+  try {
+    return await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key': key}, body: JSON.stringify(body), signal: ctl.signal});
+  } catch (e) { throw {code:'network'}; }
+  finally { clearTimeout(tm); }
+}
+async function geminiReply(key, p){
+  const parts = [{text: p.user}].concat(p.imgs.map(d => ({inlineData:{mimeType: d.slice(5, d.indexOf(';')), data: d.slice(d.indexOf(',') + 1)}})));
+  let last = null;
+  for (const model of GEM_MODELS){
+    for (const think of [true, false]){
+      const body = {systemInstruction:{parts:[{text: p.sys}]}, contents:[{role:'user', parts}],
+        generationConfig:{responseMimeType:'application/json', temperature:0.9, maxOutputTokens:2048}};
+      if (think) body.generationConfig.thinkingConfig = {thinkingLevel:'low'};
+      const r = await geminiCall(key, model, body);
+      if (r.ok){
+        const j = await r.json().catch(() => ({}));
+        const c = (j.candidates || [])[0] || {};
+        const txt = ((c.content || {}).parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
+        if (!txt){ last = {code: c.finishReason === 'SAFETY' ? 'safety' : 'bad_shape'}; break; }
+        return cleanReply(txt);
+      }
+      let msg = ''; try { msg = ((await r.json()).error || {}).message || ''; } catch (e) {}
+      last = {code: r.status === 429 ? 'rate' : 'http', status: r.status, msg};
+      if (/api key|API_KEY/i.test(msg) || r.status === 401 || r.status === 403) throw {code:'key', msg};
+      if (r.status === 400 && think) continue;   /* older model without thinking levels: ask again without it */
+      break;                                      /* try the next model */
+    }
+  }
+  throw last || {code:'http'};
+}
+function aiErr(e){
+  const c = e && e.code;
+  if (c === 'key') return 'Khóa Gemini không dùng được. Hãy kiểm tra lại khóa trong cài đặt.';
+  if (c === 'rate' || c === 'rate_limited') return 'Christine đang bận một chút (hết lượt miễn phí trong phút này). Đợi khoảng 1 phút rồi bấm Thử lại nhé.';
+  if (c === 'network') return 'Không có mạng nên Christine chưa trả lời được.';
+  if (c === 'safety') return 'Christine không trả lời được tin này. Hãy thử nói khác đi.';
+  if (c === 'bad_shape') return 'Christine trả lời bị lỗi. Bấm Thử lại nhé.';
+  return 'Christine chưa trả lời được' + (e && e.status ? ' (lỗi ' + e.status + ')' : '') + '. Bấm Thử lại nhé.';
+}
+async function getReply(p){
+  const smp = await getSample();
+  if (smp){
+    try { return await claudeReply(smp, p); }
+    catch (e) { if (!chat.prefs.gk || !(e && (e.code === 'not_granted' || e.code === 'capability_disabled' || e.code === 'rate_limited'))) throw e; }
+  }
+  if (chat.prefs.gk) return geminiReply(chat.prefs.gk, p);
+  throw {code:'need_key'};
+}
+async function askChristine(){
+  if (cv.busy){ cv.again = true; return; }
+  if (!chat.msgs.some(m => m.from === 'me' && !m.ans)) return;
+  cv.busy = true; cv.err = ''; refreshMsgs(true);
+  try {
+    const p = chatPrompt();
+    const v = await getReply(p);
+    const asked = chat.msgs.filter(m => p.ids.indexOf(m.id) >= 0), tgt = asked[asked.length - 1], now = Date.now();
+    asked.forEach(m => { m.ans = 1; m.u = now; if (p.picIds.indexOf(m.id) >= 0) m.seen = 1; });
+    if (tgt && v.sua) tgt.fix = v.sua;
+    if (tgt && v.r) tgt.r = v.r;
+    for (let i = 0; i < v.tin.length; i++){
+      if (i){ cv.busy = true; refreshMsgs(true); await sleep(Math.min(1800, 500 + v.tin[i].de.length * 25)); }
+      chat.msgs.push({id: uid8(), t: Date.now(), from:'c', text: v.tin[i].de, vi: v.tin[i].vi});
+      cv.busy = i < v.tin.length - 1;
+      saveChat(); refreshMsgs(true);
+    }
+  } catch (e) {
+    cv.err = e && e.code === 'need_key' ? NEED_KEY : aiErr(e);
+    cv.again = false;
+  }
+  cv.busy = false; refreshMsgs(true);
+  /* a message sent while Christine was typing gets its own answer */
+  if (cv.again){ cv.again = false; askChristine(); }
+}function chatSend(){
+  const inp = $('#chat-in');
+  const text = (inp ? inp.value : cv.draft).trim();
+  if (!text && !cv.pend) return;
+  const m = {id: uid8(), t: Date.now(), from:'me', text: text.slice(0, 1000)};
+  if (cv.pend){ m.img = cv.pend; m.hadImg = 1; cv.pend = null; const p = $('#c-pend'); if (p) p.innerHTML = ''; }
+  chat.msgs.push(m); cv.draft = ''; cv.err = '';
+  if (inp){ inp.value = ''; sizeInput(); }
+  saveChat(); refreshMsgs(true);
+  askChristine();
+}
+async function saveKey(){
+  const i = $('#c-key'), k = (i ? i.value : '').trim().replace(/\s+/g, '');
+  if (!/^[A-Za-z0-9_\-]{20,120}$/.test(k)){ cv.keyMsg = 'Khóa chưa đúng. Hãy sao chép cả đoạn khóa (thường bắt đầu bằng AIza).'; renderChat(); return; }
+  cv.keyBusy = true; cv.keyMsg = ''; renderChat();
+  let ok = false, msg = '';
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', {headers:{'x-goog-api-key': k}});
+    ok = r.ok;
+    if (!ok){ try { msg = ((await r.json()).error || {}).message || ''; } catch (e) {} }
+  } catch (e) { msg = 'network'; }
+  cv.keyBusy = false;
+  if (ok){ setPrefs({gk: k}); cv.keyMsg = 'Đã lưu. Christine sẵn sàng trò chuyện! 🎉'; if (cv.err === NEED_KEY) cv.err = ''; }
+  else cv.keyMsg = msg === 'network' ? 'Không kiểm tra được vì mất mạng. Hãy thử lại.' : 'Google báo khóa này không dùng được. Hãy tạo khóa mới rồi dán lại.';
+  renderChat();
+}
+/* reactions: press and hold a message (or right-click on a computer) */
+let lp = null;
+function closePicker(){
+  const p = $('#picker'); if (p) p.remove();
+  if (cv.pick){ const b = document.querySelector('.bw.held'); if (b) b.classList.remove('held'); cv.pick = null; }
+}
+function openPicker(bw){
+  closePicker();
+  const id = bw.dataset.mid, m = chat.msgs.find(x => x.id === id); if (!m) return;
+  cv.pick = id; bw.classList.add('held');
+  try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+  const r = bw.getBoundingClientRect(), p = document.createElement('div');
+  p.className = 'picker'; p.id = 'picker'; p.setAttribute('role', 'group'); p.setAttribute('aria-label', 'Thả cảm xúc');
+  p.innerHTML = REACTS.map(e => '<button data-action="c-react" data-e="' + e + '" aria-pressed="' + (m.r === e) + '">' + e + '</button>').join('');
+  chatRoot().appendChild(p);
+  const w = p.offsetWidth, top = r.top - 56 < 70 ? r.bottom + 8 : r.top - 56;
+  p.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, m.from === 'me' ? r.right - w : r.left)) + 'px';
+  p.style.top = top + 'px';
+}
+document.addEventListener('pointerdown', e => {
+  if (route !== 'chat') return;
+  if (cv.pick && !e.target.closest('#picker')){ closePicker(); }
+  const bw = e.target.closest('#c-msgs .bw'); if (!bw) return;
+  clearTimeout(lp && lp.t);
+  lp = {x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; openPicker(bw); }, 430)};
+});
+document.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10){ clearTimeout(lp.t); lp = null; } });
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (lp){ clearTimeout(lp.t); lp = null; } }));
+document.addEventListener('contextmenu', e => { const bw = e.target.closest('#c-msgs .bw'); if (bw){ e.preventDefault(); if (lp){ clearTimeout(lp.t); lp = null; } openPicker(bw); } });
+function chatVoiceSay(text, btn){
+  const fem = Speech.voices.find(v => /(Anna|Helena|Petra|Katja|Seraphina|Amala|Marlene|Vicki|Hedda|Katharina|Female|weiblich)/i.test(v.name || ''));
+  const old = Speech.voice;
+  if (fem) Speech.voice = fem;
+  Speech.say(text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ''), btn);
+  Speech.voice = old;
+}
+function chatAction(a, el){
+  switch (a){
+    case 'c-exit': closePicker(); stopAudio(); setRoute(cv.from && cv.from !== 'chat' ? cv.from : 'vocab'); return true;
+    case 'c-set': closePicker(); cv.page = 'set'; cv.keyMsg = ''; renderChat(); return true;
+    case 'c-set-back': cv.page = 'chat'; renderChat(); return true;
+    case 'c-send': chatSend(); return true;
+    case 'c-retry': cv.err = ''; askChristine(); return true;
+    case 'c-cam': cv.fileFor = 'send'; { const f = $('#c-file'); f.value = ''; f.click(); } return true;
+    case 'c-unpend': cv.pend = null; { const p = $('#c-pend'); if (p) p.innerHTML = ''; } return true;
+    case 'c-av': cv.fileFor = el.dataset.who === 'c' ? 'c' : 'me'; { const f = $('#c-file'); f.value = ''; f.click(); } return true;
+    case 'c-av-reset': setPrefs({avC: ''}); renderChat(); return true;
+    case 'c-color': setPrefs({color: el.dataset.v}); renderChat(); return true;
+    case 'c-key-save': saveKey(); return true;
+    case 'c-key-del': if (confirm('Xóa khóa Gemini khỏi app?')){ setPrefs({gk: ''}); cv.keyMsg = ''; renderChat(); } return true;
+    case 'c-clear':
+      if (confirm('Xóa toàn bộ cuộc trò chuyện với Christine trên mọi máy? Không khôi phục được.')){
+        chat.clearedAt = Date.now(); chat.msgs = []; cv.open = {}; cv.err = ''; saveChat(); cv.page = 'chat'; renderChat();
+      }
+      return true;
+    case 'c-tr': { const k = el.dataset.g; cv.open[k] = !cv.open[k]; refreshMsgs(false); return true; }
+    case 'c-say': {
+      const k = el.dataset.g, g = groups().find(x => x[0].id === k);
+      if (g) chatVoiceSay(g.map(m => m.text).join(' '), el);
+      return true;
+    }
+    case 'c-react': {
+      const m = chat.msgs.find(x => x.id === cv.pick);
+      if (m){ m.r = m.r === el.dataset.e ? '' : el.dataset.e; if (!m.r) delete m.r; m.u = Date.now(); saveChat(); }
+      closePicker(); refreshMsgs(false); return true;
+    }
+  }
+  return false;
+}
+
+/* ---------- account + full backup file (in Tiến độ) ---------- */
+const ac = {msg:'', busy:false};
+function acctHtml(){
+  const c = Sb.cfg(), s = Sb.sess();
+  let body;
+  if (!c){
+    body = '<p class="vb-note">Đăng nhập một tài khoản để tiến độ và cuộc trò chuyện tự hiện trên mọi máy. Phần này cần bật một lần (xem hướng dẫn đi kèm app): dán địa chỉ dự án Supabase và khóa công khai vào đây.</p>' +
+      '<label class="sr" for="sb-url">Địa chỉ dự án</label><input id="sb-url" class="field" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<label class="sr" for="sb-key">Khóa công khai</label><input id="sb-key" class="field" placeholder="Khóa công khai (anon / publishable key)" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<button class="btn btn-ghost" data-action="acct-cfg">Lưu cài đặt tài khoản</button>';
+  } else if (!s || !s.uid){
+    body = '<p class="vb-note">Đăng nhập để tiến độ và cuộc trò chuyện tự đồng bộ giữa điện thoại, máy tính và mọi bản app.</p>' +
+      '<label class="sr" for="sb-email">Email</label><input id="sb-email" class="field" type="email" placeholder="Email" autocomplete="username" autocapitalize="off" spellcheck="false">' +
+      '<label class="sr" for="sb-pw">Mật khẩu</label><input id="sb-pw" class="field" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" autocomplete="current-password">' +
+      '<div class="rate"><button class="btn btn-primary" data-action="acct-in"' + (ac.busy ? ' disabled' : '') + '>Đăng nhập</button><button class="btn btn-ghost" data-action="acct-up"' + (ac.busy ? ' disabled' : '') + '>Tạo tài khoản</button></div>' +
+      (c.fixed ? '' : '<button class="btn btn-text" data-action="acct-cfg-del">Đổi dự án Supabase</button>');
+  } else {
+    body = '<p class="vb-note">Đã đăng nhập: <b>' + esc(s.email || '') + '</b>' + (Store.be && Store.be.name === 'sb' && Store.last ? '<br>Đồng bộ lần cuối: ' + hm(new Date(Store.last)) : '') + '</p>' +
+      '<div class="rate"><button class="btn btn-primary" data-action="acct-sync"' + (ac.busy ? ' disabled' : '') + '>Đồng bộ ngay</button><button class="btn btn-ghost" data-action="acct-out">Đăng xuất</button></div>';
+  }
+  const msg = ac.msg || Sb.err;
+  return '<section class="setting col acct" aria-label="Tài khoản">' +
+    '<div class="vb-head"><div><b>Tài khoản</b><span>Tiến độ và trò chuyện trên mọi máy</span></div></div>' + body +
+    (msg ? '<p class="vb-note" role="status">' + esc(msg) + '</p>' : '') + '</section>';
+}
+async function acctAction(a){
+  if (a === 'acct-cfg'){
+    const u = ($('#sb-url') || {}).value || '', k = ($('#sb-key') || {}).value || '';
+    const url = u.trim().replace(/\/+$/, '');
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) || k.trim().length < 20){ ac.msg = 'Địa chỉ phải có dạng https://xxxx.supabase.co và khóa phải được dán đủ.'; render(); return; }
+    lsSet(LS_SB + ':cfg', {url, key: k.trim()}); ac.msg = ''; render(); return;
+  }
+  if (a === 'acct-cfg-del'){ try { localStorage.removeItem(LS_SB + ':cfg'); } catch (e) {} ac.msg = ''; render(); return; }
+  if (a === 'acct-out'){
+    if (!confirm('Đăng xuất? Tiến độ vẫn còn trên máy này.')) return;
+    await Store.flush(); await Store.flush('chat');
+    Sb.signOut(); ac.msg = 'Đã đăng xuất.'; Store.be = null; render(); Store.connect(); return;
+  }
+  if (a === 'acct-sync'){ ac.busy = true; render(); await Store.flush(); await Store.flush('chat'); await Store.connect(); ac.busy = false; ac.msg = Sb.err || 'Đã đồng bộ.'; render(); return; }
+  if (a === 'acct-in' || a === 'acct-up'){
+    const email = (($('#sb-email') || {}).value || '').trim(), pw = ($('#sb-pw') || {}).value || '';
+    if (!/^\S+@\S+\.\S+$/.test(email)){ ac.msg = 'Hãy nhập email.'; render(); return; }
+    if (pw.length < 6){ ac.msg = 'Mật khẩu cần ít nhất 6 ký tự.'; render(); return; }
+    ac.busy = true; ac.msg = ''; render();
+    try {
+      if (a === 'acct-up'){
+        const now = await Sb.signUp(email, pw);
+        ac.msg = now ? 'Đã tạo tài khoản và đăng nhập.' : 'Đã tạo tài khoản. Hãy mở email, bấm link xác nhận, rồi quay lại bấm Đăng nhập.';
+      } else { await Sb.signIn(email, pw); ac.msg = 'Đã đăng nhập.'; }
+      if (Sb.signedIn()){ await Store.connect(); if (Sb.err) ac.msg = Sb.err; }
+    } catch (e) { ac.msg = Sb.say(e); }
+    ac.busy = false; render();
+  }
+}
+/* everything in one file: progress, chat with photos, chat settings. Restoring merges, nothing is lost. */
+function fullBackup(){ return JSON.stringify({wk:'wortkasten-full', v:1, at: new Date().toISOString(), state, chat: Object.assign({}, chat, {prefs: Object.assign({}, chat.prefs, {gk:'', pAt:0})})}); }
+async function saveBackupFile(){
+  const name = 'wortkasten-sao-luu-' + dayKey() + '.json', data = fullBackup();
+  try {
+    const file = new File([data], name, {type:'application/json'});
+    if (navigator.canShare && navigator.canShare({files:[file]}) && /iPhone|iPad|Android/i.test(navigator.userAgent)){ await navigator.share({files:[file], title:'Sao lưu Wortkasten'}); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    const c = window.claude, dl = c && typeof c.use === 'function' ? await c.use('downloads') : null;
+    if (dl){ await dl.save({filename: name, data}); toast('Đã lưu file sao lưu'); return; }
+  } catch (e) { if (e && e.code && e.code !== 'unavailable') { toast('Chưa lưu được file.'); return; } }
+  const a = document.createElement('a'), u = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+  toast('Đã lưu file sao lưu');
+}
+async function openBackupFile(file){
+  if (!file) return;
+  let d;
+  try { d = JSON.parse(await file.text()); } catch (e) { bk.msg = 'File này không phải file sao lưu của Wortkasten.'; render(); return; }
+  if (!d || d.wk !== 'wortkasten-full'){ bk.msg = 'File này không phải file sao lưu của Wortkasten.'; render(); return; }
+  const r = unionProgress(d.state || {});
+  const before = chat.msgs.length;
+  if (d.chat){ mergeChat(d.chat); chat.updatedAt = Date.now(); storeChat(); Store.schedule('chat'); }
+  bk.msg = 'Đã khôi phục: thêm ' + r.w + ' từ đã thuộc, ' + r.s + ' câu đặt đúng và ' + Math.max(0, chat.msgs.length - before) + ' tin nhắn.';
+  render();
 }
 
 /* ---------- events ---------- */
@@ -11469,7 +12337,12 @@ document.addEventListener('click', e => {
   Rec.unlock();
   if (e.target.closest('a')) return;
   const el = e.target.closest('[data-action]'); if (!el) return;
-  switch (el.dataset.action){
+  const act = el.dataset.action;
+  if (act.indexOf('c-') === 0 && chatAction(act, el)) return;
+  if (act.indexOf('acct-') === 0){ acctAction(act); return; }
+  switch (act){
+    case 'bk-file': saveBackupFile(); break;
+    case 'bk-open': { const f = $('#bk-file-in'); f.value = ''; f.click(); break; }
     case 'say': say(el.dataset.text, el); break;
     case 'sayw': Rec.play(BY_ID[el.dataset.id], el); break;
     case 'tab': setRoute(el.dataset.r); break;
@@ -11505,14 +12378,21 @@ document.addEventListener('click', e => {
     case 'bk-apply': { const i = $('#bk-in'); const v = i ? i.value : ''; if (!v.trim()){ toast('Hãy dán mã tiến độ trước'); if (i) i.focus(); break; } bk.msg = applyBackup(v); bk.draft = v; if (/^Đã/.test(bk.msg)){ bk.open = false; bk.code = ''; bk.draft = ''; } render(); break; }
   }
 });
-['mousedown', 'pointerdown'].forEach(t => document.addEventListener(t, e => { if (e.target.closest('.key')) e.preventDefault(); }));
+['mousedown', 'pointerdown'].forEach(t => document.addEventListener(t, e => { if (e.target.closest('.key, .c-send')) e.preventDefault(); }));
+document.addEventListener('change', e => {
+  if (e.target.id === 'c-file') onPickImage(e.target.files && e.target.files[0]);
+  if (e.target.id === 'bk-file-in') openBackupFile(e.target.files && e.target.files[0]);
+});
 document.addEventListener('input', e => {
+  if (e.target.id === 'chat-in'){ cv.draft = e.target.value; sizeInput(); }
   if (e.target.id === 'sent-in' && ss) ss.draft = e.target.value;
   if (e.target.id === 'fix-in' && ss && ss.res) ss.res.fixDraft = e.target.value;
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
   const id = e.target.id;
+  /* on a computer Enter sends; on a phone the return key makes a new line and the round button sends */
+  if (id === 'chat-in'){ if (window.matchMedia && matchMedia('(pointer: fine)').matches){ e.preventDefault(); chatSend(); } return; }
   if (id === 'mean-in' || id === 'de-in'){ e.preventDefault(); flip(); }
   else if (id === 'sent-in'){ e.preventDefault(); checkSent(); }
   else if (id === 'fix-in'){ e.preventDefault(); checkFix(); }
@@ -11521,7 +12401,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* test hook, only on a local preview server */
-if (location.hostname === 'localhost') window.__wk = {explainErrors, compare, prepUser, checkGerman, checkMeaning, meaningGroups, SYN, fold, BY_ID, S_BY_ID, Rec, Speech, LESSONS: typeof LMAP !== 'undefined' ? LMAP : null, NOTES, normSent, orderVariantOk, orderFront: () => ORDER_FRONT, toks, makeBackup, applyBackup};
+if (location.hostname === 'localhost') window.__wk = {explainErrors, compare, prepUser, checkGerman, checkMeaning, meaningGroups, SYN, fold, BY_ID, S_BY_ID, Rec, Speech, LESSONS: typeof LMAP !== 'undefined' ? LMAP : null, NOTES, normSent, orderVariantOk, orderFront: () => ORDER_FRONT, toks, makeBackup, applyBackup, chat: () => chat, cv, mergeChat, cleanReply, chatPrompt, askChristine, Sb, Store, unionProgress, fullBackup, openBackupFile};
 
 /* ---------- boot ---------- */
 Speech.init();
