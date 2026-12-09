@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-2823c0dc092a">
+<meta name="wk-version" content="wk-252e2e1e444c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -12318,7 +12318,7 @@ function openLvlMenu(btn){
 const LS_TM = 'wortkasten:tm';
 const TTS_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
 const ChVoice = {
-  ctx: null, src: null, cache: new Map(), ttsP: null, el: null, tok: 0, plainOnly: false,
+  ctx: null, src: null, cache: new Map(), ttsP: null, el: null, tok: 0, plainOnly: false, lean: false,
   keep(text, p){ this.cache.set(text, p); if (this.cache.size > 15) this.cache.delete(this.cache.keys().next().value); },
   clean: s => s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim(),
   unlock(){
@@ -12334,10 +12334,12 @@ const ChVoice = {
   },
   async gemini(text){
     const key = chat.prefs.gk; if (!key || !this.ctx) return null;
+    /* one voice for every message: once a model works, keep using it (others only if it disappears) */
     const saved = lsGet(LS_TM, null), models = TTS_MODELS.slice();
     if (saved && models.indexOf(saved) > 0){ models.splice(models.indexOf(saved), 1); models.unshift(saved); }
+    if (this.plainOnly === false && lsGet('wortkasten:tp', 0)) this.plainOnly = true;
     /* style notes in Google's director format: only the TRANSCRIPT part is spoken */
-    const styled = '# AUDIO PROFILE: Christine, a 25-year-old woman from Berlin\n## THE SCENE: She is chatting with her best friend, relaxed and smiling.\n### DIRECTOR\'S NOTES\nStyle: warm, sweet, gentle and natural, like a real conversation, with lively natural intonation.\nPace: relaxed, a little slower than normal, with short natural pauses between phrases.\nLanguage: German.\n#### TRANSCRIPT\n' + text;
+    const styled = '# AUDIO PROFILE: Christine, a 25-year-old native German woman from Berlin. Always the same voice: soft, clear, young and kind.\n## THE SCENE: She is sending a voice message to a close friend.\n### DIRECTOR\'S NOTES\nStyle: calm, gentle and natural everyday German, like a native speaker talking normally. Let the meaning of the sentence decide the feeling: a question rises at the end, good news sounds happy, sad news sounds soft. Neutral sentences stay neutral.\nNever laugh, giggle, sigh or add any sound or word that is not in the transcript.\nPace: relaxed, a little slower than normal, with short natural pauses at commas and full stops.\nLanguage: German (Standard German, Berlin).\n#### TRANSCRIPT\n' + text;
     /* a clip much longer than the message means the notes were read aloud too: then ask again with the message alone */
     const tooLong = b => b.duration > 2 + text.length * 0.13;
     for (let mi = 0; mi < models.length; mi++){
@@ -12347,17 +12349,18 @@ const ChVoice = {
       try {
         r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key': key},
           body: JSON.stringify({contents:[{parts:[{text: plain ? text : styled}]}],
-            generationConfig:{responseModalities:['AUDIO'], speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Leda'}}}}})});
+            generationConfig: Object.assign({responseModalities:['AUDIO'], speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Leda'}}}}, this.lean ? {} : {temperature:0.3, seed:7})})});
       } catch (e) { return null; }
       if (r.status === 401 || r.status === 403 || r.status === 429) return null;
-      if (!r.ok) continue;
+      if (r.status === 400 && !this.lean){ this.lean = true; mi--; continue; }   /* model does not take temperature/seed: ask again without */
+      if (!r.ok){ if (saved === model && r.status >= 500) return null; continue; }
       const j = await r.json().catch(() => ({}));
       const parts = (((((j.candidates || [])[0] || {}).content || {}).parts) || []).filter(x => x.inlineData && x.inlineData.data);
       if (!parts.length) continue;
       try {
         const buf = this.decode(parts);
         if (!buf) continue;
-        if (!plain && tooLong(buf)){ this.plainOnly = true; mi--; continue; }
+        if (!plain && tooLong(buf)){ this.plainOnly = true; lsSet('wortkasten:tp', 1); mi--; continue; }
         lsSet(LS_TM, model);
         return buf;
       } catch (e) { continue; }
