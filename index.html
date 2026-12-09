@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-252e2e1e444c">
+<meta name="wk-version" content="wk-5de0de21f1d9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -11789,7 +11789,9 @@ const IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.2-2h4.6l1.2 2"/></svg>';
 const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>';
 const SPK_S = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
-function freshChat(){ return {v:1, updatedAt:0, clearedAt:0, msgs:[], prefs:{color:'pink', avMe:'', avC:'', gk:'', lvl:'', pAt:0}}; }
+function freshChat(){ return {v:1, updatedAt:0, clearedAt:0, msgs:[], prefs:{color:'pink', avMe:'', avC:'', gk:'', lvl:'', vid:'', vAt:0, pAt:0}}; }
+/* Christine's voice id changes only through here, with its own time, so other settings can never wipe it */
+function setVid(id){ chat.prefs.vid = id; chat.prefs.vAt = Date.now(); saveChat(); }
 function chatLvl(){ return ['A1', 'A2', 'B1'].indexOf(chat.prefs.lvl) >= 0 ? chat.prefs.lvl : curLvl().k; }
 function cleanMsg(m){
   if (!m || typeof m !== 'object' || typeof m.id !== 'string' || !(m.from === 'me' || m.from === 'c') || !(+m.t > 0)) return null;
@@ -11811,6 +11813,8 @@ function cleanPrefs(p, base){
     avC: typeof p.avC === 'string' && IMG_RE.test(p.avC) ? p.avC : (p.avC === '' ? '' : base.avC),
     gk: typeof p.gk === 'string' && /^[A-Za-z0-9_.\-]{20,200}$/.test(p.gk) ? p.gk : (p.gk === '' ? '' : base.gk),
     lvl: ['A1', 'A2', 'B1'].indexOf(p.lvl) >= 0 ? p.lvl : (p.lvl === '' ? '' : base.lvl),
+    vid: typeof p.vid === 'string' && /^[A-Za-z0-9_\-]{3,130}$/.test(p.vid) ? p.vid : (p.vid === '' ? '' : base.vid),
+    vAt: +p.vAt || 0,
     pAt: +p.pAt || 0};
 }
 let chat = freshChat();
@@ -11851,7 +11855,7 @@ function chatForCloud(keep){
 /* returns true when something changed here */
 function mergeChat(r){
   if (!r || typeof r !== 'object' || !Array.isArray(r.msgs)) return false;
-  const sig = () => chat.msgs.map(m => m.id + (m.u || 0) + (m.img ? 'i' : '')).join() + '|' + chat.prefs.pAt + '|' + chat.clearedAt;
+  const sig = () => chat.msgs.map(m => m.id + (m.u || 0) + (m.img ? 'i' : '')).join() + '|' + chat.prefs.pAt + '|' + (chat.prefs.vAt || 0) + '|' + chat.clearedAt;
   const before = sig();
   chat.clearedAt = Math.max(chat.clearedAt || 0, +r.clearedAt || 0);
   const map = {};
@@ -11864,7 +11868,11 @@ function mergeChat(r){
     else if (!a.img && m.img) a.img = m.img;
   });
   chat.msgs = Object.keys(map).map(k => map[k]).sort((a, b) => a.t - b.t);
+  const myV = {vid: chat.prefs.vid || '', vAt: chat.prefs.vAt || 0};
   if (r.prefs && (+r.prefs.pAt || 0) > (chat.prefs.pAt || 0)) chat.prefs = cleanPrefs(r.prefs, chat.prefs);
+  const rv = r.prefs ? cleanPrefs(r.prefs) : null;
+  if (rv && rv.vAt > myV.vAt){ chat.prefs.vid = rv.vid; chat.prefs.vAt = rv.vAt; }
+  else { chat.prefs.vid = myV.vid; chat.prefs.vAt = myV.vAt; }
   chat.updatedAt = Math.max(chat.updatedAt || 0, +r.updatedAt || 0);
   storeChat();
   return sig() !== before;
@@ -12314,58 +12322,101 @@ function openLvlMenu(btn){
   chatRoot().appendChild(p);
   p.style.left = Math.max(8, r.right - p.offsetWidth) + 'px'; p.style.top = (r.bottom + 6) + 'px';
 }
-/* Christine's own voice: young, soft and natural (Claude voice inside Claude, Gemini voice with the key, else the phone's best German voice) */
-const LS_TM = 'wortkasten:tm';
-const TTS_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
+/* Christine's own voice: one voice designed for her once, then the same voice on every device (its id is kept in the synced chat settings) */
+const LS_VD = 'wortkasten:vd';
+const TTS_MODEL = 'gemini-3.8-flash-tts', TTS_BASE = 'https://generativelanguage.googleapis.com/v1beta/';
+const TTS_STYLE = 'gentle, warm and natural, like chatting with a close friend; the feeling follows the meaning of the sentence';
+const VOICE_DESC = 'Eine junge Frau, Mitte zwanzig, aus Berlin. Helle, weiche, süße und warme Stimme, klar und lebendig. Sie spricht natürliches Hochdeutsch in ruhigem, freundlichem Ton, wie eine gute Freundin, mit natürlicher Betonung.';
 const ChVoice = {
-  ctx: null, src: null, cache: new Map(), ttsP: null, el: null, tok: 0, plainOnly: false, lean: false,
-  keep(text, p){ this.cache.set(text, p); if (this.cache.size > 15) this.cache.delete(this.cache.keys().next().value); },
+  ctx: null, src: null, cache: new Map(), ttsP: null, el: null, tok: 0, vidP: null,
+  ck: text => (chat.prefs.vid || '-') + '|' + text,
+  keep(text, p){ this.cache.set(this.ck(text), p); if (this.cache.size > 15) this.cache.delete(this.cache.keys().next().value); },
   clean: s => s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim(),
   unlock(){
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     try {
       if (!this.ctx){ const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
     } catch (e) {}
   },
   claudeTts(){
     if (!this.ttsP){ const c = window.claude; this.ttsP = c && typeof c.use === 'function' ? Promise.resolve(c.use('tts')).catch(() => null) : Promise.resolve(null); }
     return this.ttsP;
   },
+  async post(path, body, key){
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000);
+    try { return await fetch(TTS_BASE + path, {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key': key}, body: JSON.stringify(body), signal: ctl.signal}); }
+    catch (e) { return null; }
+    finally { clearTimeout(tm); }
+  },
+  /* make Christine's voice once (Google keeps it for a year); every device then uses the same id */
+  voiceId(key){
+    if (chat.prefs.vid) return Promise.resolve(chat.prefs.vid);
+    const fail = lsGet(LS_VD, 0); if (fail && Date.now() - fail < 864e5) return Promise.resolve('');
+    if (!this.vidP) this.vidP = (async () => {
+      const r = await this.post('voices', {store: true, voice: {model: TTS_MODEL, type: 'prompted', display_name: 'Christine', gender: 'female', language_code: 'de-DE', prompted: {input: VOICE_DESC}}}, key);
+      let id = '';
+      if (r && r.ok){
+        const t = await r.text().catch(() => '');
+        const m = /"(voice_[A-Za-z0-9_\-]{3,120})"/.exec(t) || /"voices\/([A-Za-z0-9_\-]{3,120})"/.exec(t);
+        if (m) id = m[1];
+      }
+      if (id) setVid(id);
+      else if (r && (r.ok || (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429))) lsSet(LS_VD, Date.now());
+      this.vidP = null;
+      return id;
+    })();
+    return this.vidP;
+  },
+  /* the base64 sound anywhere in Google's answer (new and old answer shapes) */
+  findAudio(j){
+    const out = [];
+    const walk = o => {
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o)){ o.forEach(walk); return; }
+      if (o.type === 'audio' && typeof o.data === 'string'){ out.push({data: o.data, mime: o.mime_type || o.mimeType || ''}); return; }
+      if (o.inlineData && typeof o.inlineData.data === 'string'){ out.push({data: o.inlineData.data, mime: o.inlineData.mimeType || ''}); return; }
+      Object.keys(o).forEach(k => { if (k !== 'sample_audio') walk(o[k]); });
+    };
+    walk(j);
+    return out;
+  },
+  toBuf(list){
+    if (!list || !list.length) return null;
+    try { return this.decode(list.map(a => ({inlineData: {mimeType: a.mime, data: a.data}}))); } catch (e) { return null; }
+  },
   async gemini(text){
-    const key = chat.prefs.gk; if (!key || !this.ctx) return null;
-    /* one voice for every message: once a model works, keep using it (others only if it disappears) */
-    const saved = lsGet(LS_TM, null), models = TTS_MODELS.slice();
-    if (saved && models.indexOf(saved) > 0){ models.splice(models.indexOf(saved), 1); models.unshift(saved); }
-    if (this.plainOnly === false && lsGet('wortkasten:tp', 0)) this.plainOnly = true;
-    /* style notes in Google's director format: only the TRANSCRIPT part is spoken */
-    const styled = '# AUDIO PROFILE: Christine, a 25-year-old native German woman from Berlin. Always the same voice: soft, clear, young and kind.\n## THE SCENE: She is sending a voice message to a close friend.\n### DIRECTOR\'S NOTES\nStyle: calm, gentle and natural everyday German, like a native speaker talking normally. Let the meaning of the sentence decide the feeling: a question rises at the end, good news sounds happy, sad news sounds soft. Neutral sentences stay neutral.\nNever laugh, giggle, sigh or add any sound or word that is not in the transcript.\nPace: relaxed, a little slower than normal, with short natural pauses at commas and full stops.\nLanguage: German (Standard German, Berlin).\n#### TRANSCRIPT\n' + text;
-    /* a clip much longer than the message means the notes were read aloud too: then ask again with the message alone */
-    const tooLong = b => b.duration > 2 + text.length * 0.13;
-    for (let mi = 0; mi < models.length; mi++){
-      const model = models[mi];
-      const plain = !!this.plainOnly;
-      let r;
-      try {
-        r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key': key},
-          body: JSON.stringify({contents:[{parts:[{text: plain ? text : styled}]}],
-            generationConfig: Object.assign({responseModalities:['AUDIO'], speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Leda'}}}}, this.lean ? {} : {temperature:0.3, seed:7})})});
-      } catch (e) { return null; }
-      if (r.status === 401 || r.status === 403 || r.status === 429) return null;
-      if (r.status === 400 && !this.lean){ this.lean = true; mi--; continue; }   /* model does not take temperature/seed: ask again without */
-      if (!r.ok){ if (saved === model && r.status >= 500) return null; continue; }
-      const j = await r.json().catch(() => ({}));
-      const parts = (((((j.candidates || [])[0] || {}).content || {}).parts) || []).filter(x => x.inlineData && x.inlineData.data);
-      if (!parts.length) continue;
-      try {
-        const buf = this.decode(parts);
-        if (!buf) continue;
-        if (!plain && tooLong(buf)){ this.plainOnly = true; lsSet('wortkasten:tp', 1); mi--; continue; }
-        lsSet(LS_TM, model);
-        return buf;
-      } catch (e) { continue; }
+    const key = chat.prefs.gk; if (!key || !this.ctx) return {err: 'fail'};
+    let voice = await this.voiceId(key) || 'Leda', renewed = false;
+    for (let attempt = 0; attempt < 3; attempt++){
+      const r = await this.post('interactions', {model: TTS_MODEL,
+        input: [{type: 'user_input', content: [{type: 'text', text, annotations: [{type: 'speech_metadata', style: TTS_STYLE}]}]}],
+        response_format: {type: 'audio'}, generation_config: {speech_config: [{voice}]}}, key);
+      if (!r) return {err: 'net'};
+      if (r.status === 429){ if (attempt === 0){ await sleep(2500); continue; } return {err: 'rate'}; }
+      if (r.status === 401 || r.status === 403) return {err: 'fail'};
+      if (!r.ok){
+        /* the saved voice has expired or belongs to another key: design a new one */
+        const eTxt = await r.text().catch(() => '');
+        if (voice !== 'Leda' && !renewed && (r.status === 404 || /voice/i.test(eTxt))){
+          renewed = true;
+          if (chat.prefs.vid === voice) setVid('');
+          voice = await this.voiceId(key) || 'Leda'; continue;
+        }
+        if (renewed) lsSet(LS_VD, Date.now());
+        break;
+      }
+      const buf = this.toBuf(this.findAudio(await r.json().catch(() => ({}))));
+      if (buf) return {buf};
+      break;
     }
-    return null;
+    /* only if the new way does not work at all for this key: the older way, same young voice every time */
+    const r = await this.post('models/gemini-2.5-flash-preview-tts:generateContent', {contents: [{parts: [{text}]}],
+      generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Leda'}}}}}, key);
+    if (!r) return {err: 'net'};
+    if (r.status === 429) return {err: 'rate'};
+    const buf = r.ok ? this.toBuf(this.findAudio(await r.json().catch(() => ({})))) : null;
+    return buf ? {buf} : {err: 'fail'};
   },
   /* raw 16-bit sound (or a WAV file) from Google -> a clean clip without the noise burst at the end */
   decode(parts){
@@ -12397,7 +12448,7 @@ const ChVoice = {
     let end = n - (n % W), cut = 0;
     while (end - W > 0 && cut < rate * 0.8){
       const w = win(end - W);
-      if (w.rms < 0.004 || (w.zcr > 0.3 && w.rms > loud * 0.5)){ end -= W; cut += W; } else break;
+      if (w.rms < 0.004 || (w.zcr > 0.3 && w.rms > loud * 1.2)){ end -= W; cut += W; } else break;
     }
     if (cut > 0 && cut < W * 3) end = n;   /* only a tiny bit: leave it, it is just the last sound fading */
     n = Math.max(W, end);
@@ -12410,13 +12461,15 @@ const ChVoice = {
   },
   prefetch(text){
     text = this.clean(text);
-    if (!text || this.cache.has(text) || !chat.prefs.gk) return;
-    this.claudeTts().then(t => {
-      if (t || this.cache.has(text)) return;
+    if (!text || this.cache.has(this.ck(text)) || !chat.prefs.gk) return;
+    /* start loading only if the learner is still holding the menu after a moment (saves the free quota when they pick Dịch) */
+    clearTimeout(this.pfT);
+    this.pfT = setTimeout(() => {
+      if (!document.querySelector('#picker') || this.cache.has(this.ck(text))) return;
       this.unlock();
-      const p = this.gemini(text).catch(() => null); this.keep(text, p);
-      p.then(b => { if (!b) this.cache.delete(text); });
-    });
+      const k = this.ck(text), p = this.gemini(text).catch(() => ({err: 'fail'})); this.keep(text, p);
+      p.then(r => { if (!r.buf && this.cache.get(k) === p) this.cache.delete(k); });
+    }, 700);
   },
   stop(){
     this.tok++;
@@ -12431,19 +12484,32 @@ const ChVoice = {
     text = this.clean(text); if (!text) return;
     this.el = bw || null; if (bw) bw.classList.add('speaking');
     const done = () => { if (bw) bw.classList.remove('speaking'); if (this.el === bw) this.el = null; };
-    const t = await this.claudeTts();
-    if (t){ try { await t.speak(text, {voice:'airy', language:'de', rate:0.9}); done(); return; } catch (e) { if (tok !== this.tok || (e && e.code === 'viewer_stopped')){ done(); return; } } }
-    let p = this.cache.get(text);
-    if (!p && chat.prefs.gk){ p = this.gemini(text).catch(() => null); this.keep(text, p); }
-    const buf = p ? await p : null;
-    if (tok !== this.tok){ done(); return; }
-    if (buf && this.ctx){
-      const s = this.ctx.createBufferSource(); s.buffer = buf; s.connect(this.ctx.destination);
-      s.onended = () => { if (this.src === s) this.src = null; done(); };
-      this.src = s; s.start(); return;
+    let res = null;
+    if (chat.prefs.gk){
+      const k = this.ck(text);
+      let p = this.cache.get(k);
+      if (!p){ p = this.gemini(text).catch(() => ({err: 'fail'})); this.keep(text, p); }
+      res = await p;
+      if (tok !== this.tok){ done(); return; }
+      if (res.buf && this.ctx){
+        const s = this.ctx.createBufferSource(); s.buffer = res.buf; s.connect(this.ctx.destination);
+        s.onended = () => { if (this.src === s) this.src = null; done(); };
+        this.src = s; s.start(); return;
+      }
+      if (this.cache.get(k) === p) this.cache.delete(k);
     }
-    this.cache.delete(text); done();
-    chatVoiceSay(text, null);
+    /* inside Claude, where Google may be out of reach: Claude's young voice */
+    if (!res || res.err === 'net'){
+      const t = await this.claudeTts();
+      if (tok !== this.tok){ done(); return; }
+      if (t){ try { await t.speak(text, {voice: 'airy', language: 'de', rate: 0.92}); done(); return; } catch (e) { if (tok !== this.tok || (e && e.code === 'viewer_stopped')){ done(); return; } } }
+    }
+    done();
+    if (tok !== this.tok) return;
+    /* never switch to the old robot voice once Christine has her own voice */
+    if (res && res.err === 'rate'){ toast('Giọng Christine đang nghỉ một chút (hết lượt miễn phí trong phút này). Đợi khoảng 1 phút rồi nghe lại nhé.'); return; }
+    if (res){ toast('Chưa tải được giọng của Christine. Kiểm tra mạng rồi giữ tin và bấm Nghe lại nhé.'); return; }
+    chatVoiceSay(text, null);   /* no Gemini key and no Claude voice: the phone's voice is the only one */
   }
 };
 function chatVoiceSay(text, btn){
