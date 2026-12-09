@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-d006f56ba9a8">
+<meta name="wk-version" content="wk-1c1af2e20ba4">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -12093,44 +12093,92 @@ function dataUrlBlob(d){
   for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);
   return new Blob([a], {type: d.slice(5, d.indexOf(';'))});
 }
-async function claudeReply(smp, p){
+async function claudeReply(smp, p, onTin){
   let images = [];
   if (p.imgs.length){ try { const lim = smp.limits ? await smp.limits() : null; if (lim && lim.images) images = p.imgs.map(dataUrlBlob); } catch (e) {} }
   const text = p.sys + '\n\n' + p.user + (p.imgs.length && !images.length ? '\n(Lưu ý: bạn không xem được ảnh lần này; hãy hỏi bạn kia ảnh có gì.)' : '');
-  const opts = {modelTier:'quick', cache:false};
+  const opts = {modelTier:'quick', cache:false, onText: x => onTin && streamTins(x.text, onTin)};
   if (images.length) opts.images = images;
-  return cleanReply(await smp.json(text, opts));
+  const r = await smp(text, opts);
+  return cleanReply(r && r.text);
+}
+/* hand each finished message to the chat while the rest is still being written */
+function streamTins(txt, onTin){
+  const re = /\{\s*"de"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"vi"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}/g;
+  let m, i = 0;
+  while ((m = re.exec(txt))){
+    let de = '', vi = '';
+    try { de = JSON.parse('"' + m[1] + '"'); vi = JSON.parse('"' + m[2] + '"'); } catch (e) { break; }
+    onTin(i++, {de: de.trim().slice(0, 600), vi: vi.trim().slice(0, 600)});
+  }
 }
 /* fastest first: the lite model answers a short chat message in about a second or two */
 const GEM_MODELS = [['gemini-3.5-flash-lite', 'minimal'], ['gemini-3.8-flash', 'low'], ['gemini-3.6-flash', 'low']];
-async function geminiCall(key, model, body){
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
+const LS_GM = 'wortkasten:gm';
+async function geminiCall(key, model, body, ctl){
   try {
-    return await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key': key}, body: JSON.stringify(body), signal: ctl.signal});
+    return await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':streamGenerateContent?alt=sse', {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key': key}, body: JSON.stringify(body), signal: ctl.signal});
   } catch (e) { throw {code:'network'}; }
-  finally { clearTimeout(tm); }
 }
-async function geminiReply(key, p){
+/* read the server-sent events; every new piece of text is passed on at once */
+async function readSse(r, onText){
+  let buf = '', txt = '', fin = '';
+  const eat = chunk => {
+    buf += chunk; let k;
+    while ((k = buf.indexOf('\n')) >= 0){
+      const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
+      if (line.indexOf('data:') !== 0) continue;
+      let j; try { j = JSON.parse(line.slice(5)); } catch (e) { continue; }
+      const c = (j.candidates || [])[0] || {};
+      if (c.finishReason) fin = c.finishReason;
+      const add = ((c.content || {}).parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
+      if (add){ txt += add; onText(txt); }
+    }
+  };
+  if (r.body && r.body.getReader){
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    for (;;){ const {done, value} = await rd.read(); if (done) break; eat(dec.decode(value, {stream: true})); }
+  } else eat(await r.text());
+  eat('\n');
+  return {txt, fin};
+}
+async function geminiReply(key, p, onTin){
   const parts = [{text: p.user}].concat(p.imgs.map(d => ({inlineData:{mimeType: d.slice(5, d.indexOf(';')), data: d.slice(d.indexOf(',') + 1)}})));
   let last = null;
-  for (const [model, level] of GEM_MODELS){
-    for (const think of [true, false]){
+  /* try first the model and setting that worked last time, so no time is lost on ones that fail */
+  const tries = [];
+  GEM_MODELS.forEach(([model, level]) => [true, false].forEach(think => tries.push({model, level, think})));
+  const saved = lsGet(LS_GM, null);
+  if (saved){ const i = tries.findIndex(x => x.model === saved.model && x.think === saved.think); if (i > 0) tries.unshift(tries.splice(i, 1)[0]); }
+  for (let n = 0; n < tries.length; n++){
+    const {model, level, think} = tries[n];
+    {
       const body = {systemInstruction:{parts:[{text: p.sys}]}, contents:[{role:'user', parts}],
-        generationConfig:{responseMimeType:'application/json', temperature:0.9, maxOutputTokens:900}};
+        generationConfig:{responseMimeType:'application/json', temperature:0.9, maxOutputTokens:900,
+          responseSchema:{type:'OBJECT', propertyOrdering:['tin','sua','tha_tim'], properties:{
+            tin:{type:'ARRAY', items:{type:'OBJECT', propertyOrdering:['de','vi'], properties:{de:{type:'STRING'}, vi:{type:'STRING'}}, required:['de','vi']}},
+            sua:{type:'OBJECT', nullable:true, properties:{sai:{type:'STRING'}, dung:{type:'STRING'}, giai_thich:{type:'STRING'}}},
+            tha_tim:{type:'STRING'}}, required:['tin']}}};
       if (think) body.generationConfig.thinkingConfig = {thinkingLevel: level};
-      const r = await geminiCall(key, model, body);
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
+      let r;
+      try { r = await geminiCall(key, model, body, ctl); } catch (e) { clearTimeout(tm); throw e; }
       if (r.ok){
-        const j = await r.json().catch(() => ({}));
-        const c = (j.candidates || [])[0] || {};
-        const txt = ((c.content || {}).parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
-        if (!txt){ last = {code: c.finishReason === 'SAFETY' ? 'safety' : 'bad_shape'}; break; }
-        return cleanReply(txt);
+        let out;
+        try { out = await readSse(r, txt => onTin && streamTins(txt, onTin)); }
+        catch (e) { throw {code:'network'}; }
+        finally { clearTimeout(tm); }
+        if (!out.txt){ last = {code: out.fin === 'SAFETY' ? 'safety' : 'bad_shape'}; continue; }
+        lsSet(LS_GM, {model, think});
+        return cleanReply(out.txt);
       }
+      clearTimeout(tm);
+      if (r.status === 400 && n === 0 && saved) localStorage.removeItem(LS_GM);
       let msg = ''; try { msg = ((await r.json()).error || {}).message || ''; } catch (e) {}
       last = {code: r.status === 429 ? 'rate' : 'http', status: r.status, msg};
       if (/api key|API_KEY/i.test(msg) || r.status === 401 || r.status === 403) throw {code:'key', msg};
       if (r.status === 400 && think) continue;   /* older model without thinking levels: ask again without it */
-      break;                                      /* try the next model */
+      while (n + 1 < tries.length && tries[n + 1].model === model) n++;   /* try the next model */
     }
   }
   throw last || {code:'http'};
@@ -12144,13 +12192,13 @@ function aiErr(e){
   if (c === 'bad_shape') return 'Christine trả lời bị lỗi. Bấm Thử lại nhé.';
   return 'Christine chưa trả lời được' + (e && e.status ? ' (lỗi ' + e.status + ')' : '') + '. Bấm Thử lại nhé.';
 }
-async function getReply(p){
+async function getReply(p, onTin){
   const smp = await getSample();
   if (smp){
-    try { return await claudeReply(smp, p); }
+    try { return await claudeReply(smp, p, onTin); }
     catch (e) { if (!chat.prefs.gk || !(e && (e.code === 'not_granted' || e.code === 'capability_disabled' || e.code === 'rate_limited'))) throw e; }
   }
-  if (chat.prefs.gk) return geminiReply(chat.prefs.gk, p);
+  if (chat.prefs.gk) return geminiReply(chat.prefs.gk, p, onTin);
   throw {code:'need_key'};
 }
 async function askChristine(){
@@ -12159,17 +12207,24 @@ async function askChristine(){
   cv.busy = true; cv.err = ''; refreshMsgs(true);
   try {
     const p = chatPrompt();
-    const v = await getReply(p);
-    const asked = chat.msgs.filter(m => p.ids.indexOf(m.id) >= 0), tgt = asked[asked.length - 1], now = Date.now();
-    asked.forEach(m => { m.ans = 1; m.u = now; if (p.picIds.indexOf(m.id) >= 0) m.seen = 1; });
-    if (tgt && v.sua) tgt.fix = v.sua;
-    if (tgt && v.r) tgt.r = v.r;
-    for (let i = 0; i < v.tin.length; i++){
-      if (i){ cv.busy = true; refreshMsgs(true); await sleep(Math.min(900, 250 + v.tin[i].de.length * 10)); }
-      chat.msgs.push({id: uid8(), t: Date.now(), from:'c', text: v.tin[i].de, vi: v.tin[i].vi});
-      cv.busy = i < v.tin.length - 1;
+    let shown = 0, marked = false;
+    const asked = () => chat.msgs.filter(m => p.ids.indexOf(m.id) >= 0);
+    const mark = () => { if (marked) return; marked = true; const now = Date.now(); asked().forEach(m => { m.ans = 1; m.u = now; if (p.picIds.indexOf(m.id) >= 0) m.seen = 1; }); };
+    const put = (i, x) => {
+      if (i !== shown || shown >= 3 || !x.de) return;
+      mark(); shown++;
+      chat.msgs.push({id: uid8(), t: Date.now(), from:'c', text: x.de, vi: x.vi});
       saveChat(); refreshMsgs(true);
-    }
+    };
+    try {
+      const v = await getReply(p, put);
+      v.tin.forEach((x, i) => put(i, x));
+      mark();
+      const a = asked(), tgt = a[a.length - 1];
+      if (tgt && v.sua) tgt.fix = v.sua;
+      if (tgt && v.r) tgt.r = v.r;
+      saveChat();
+    } catch (e) { if (!shown) throw e; mark(); saveChat(); }
   } catch (e) {
     cv.err = e && e.code === 'need_key' ? NEED_KEY : aiErr(e);
     cv.again = false;
