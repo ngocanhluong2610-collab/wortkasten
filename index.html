@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-1c1af2e20ba4">
+<meta name="wk-version" content="wk-6e224f5716e0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -333,6 +333,13 @@ body.on-chat{overflow:hidden;position:fixed;inset:0}
 .picker{position:fixed;z-index:40;display:flex;gap:2px;background:#fff;border-radius:99px;padding:6px 8px;box-shadow:0 4px 18px rgba(60,20,50,.25);font-size:25px;line-height:1}
 .picker button{width:38px;height:38px;display:grid;place-items:center;border-radius:50%}
 .picker button[aria-pressed="true"]{background:var(--c-soft)}
+.picker.menu{font-size:15px;font-weight:600;padding:5px;gap:4px;border-radius:16px}
+.picker.menu button{width:auto;height:40px;padding:0 16px;border-radius:12px;display:inline-flex;gap:6px;align-items:center;color:var(--c1)}
+.picker.menu button:active,.picker.menu button[aria-pressed="true"]{background:var(--c-soft)}
+.picker.menu svg{width:16px;height:16px}
+button.c-lvl{display:inline-flex;align-items:center;gap:3px}
+.c-them .c-vi{margin:2px 0 4px 36px}
+.bw.speaking .bub{box-shadow:0 0 0 2px var(--c1)}
 .c-compose{background:#fff;border-top:1px solid var(--c-line);padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
 .c-keys{display:flex;gap:6px}
 .c-keys .key{min-width:40px;height:32px;border-radius:10px;border:1.5px solid var(--c-line);font-size:16px;font-weight:600;display:grid;place-items:center;color:#1E232D;background:#fff}
@@ -11782,7 +11789,8 @@ const IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.2-2h4.6l1.2 2"/></svg>';
 const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>';
 const SPK_S = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
-function freshChat(){ return {v:1, updatedAt:0, clearedAt:0, msgs:[], prefs:{color:'pink', avMe:'', avC:'', gk:'', pAt:0}}; }
+function freshChat(){ return {v:1, updatedAt:0, clearedAt:0, msgs:[], prefs:{color:'pink', avMe:'', avC:'', gk:'', lvl:'', pAt:0}}; }
+function chatLvl(){ return ['A1', 'A2', 'B1'].indexOf(chat.prefs.lvl) >= 0 ? chat.prefs.lvl : curLvl().k; }
 function cleanMsg(m){
   if (!m || typeof m !== 'object' || typeof m.id !== 'string' || !(m.from === 'me' || m.from === 'c') || !(+m.t > 0)) return null;
   const o = {id: m.id.slice(0, 40), t: +m.t, from: m.from, text: String(m.text || '').slice(0, 2000), u: +m.u || 0};
@@ -11802,6 +11810,7 @@ function cleanPrefs(p, base){
     avMe: typeof p.avMe === 'string' && IMG_RE.test(p.avMe) ? p.avMe : (p.avMe === '' ? '' : base.avMe),
     avC: typeof p.avC === 'string' && IMG_RE.test(p.avC) ? p.avC : (p.avC === '' ? '' : base.avC),
     gk: typeof p.gk === 'string' && /^[A-Za-z0-9_.\-]{20,200}$/.test(p.gk) ? p.gk : (p.gk === '' ? '' : base.gk),
+    lvl: ['A1', 'A2', 'B1'].indexOf(p.lvl) >= 0 ? p.lvl : (p.lvl === '' ? '' : base.lvl),
     pAt: +p.pAt || 0};
 }
 let chat = freshChat();
@@ -11890,14 +11899,9 @@ function groupHtml(g){
   g.forEach((m, i) => {
     const av = i === last ? (mine ? avMe('sm') : avC('sm')) : '<span class="c-sp"></span>';
     h += '<div class="c-line">' + (mine ? bubHtml(m) + av : av + bubHtml(m)) + '</div>';
+    if (!mine && cv.open[m.id] && m.vi) h += '<p class="c-vi">' + esc(m.vi) + '</p>';
     if (mine && (m.fix || (m.seen && m.hadImg))) h += '<div class="c-sub">' + (m.seen && m.hadImg ? '<span class="c-seen">Christine đã xem ảnh ✓</span>' : '') + (m.fix ? fixHtml(m.fix) : '') + '</div>';
   });
-  if (!mine){
-    const k = g[0].id, open = !!cv.open[k], vi = g.map(m => m.vi).filter(Boolean);
-    h += '<div class="c-sub"><div class="c-tools"><button class="c-tool say" data-action="c-say" data-g="' + esc(k) + '">' + SPK_S + 'Nghe</button>' +
-      (vi.length ? '<button class="c-tool" data-action="c-tr" data-g="' + esc(k) + '" aria-expanded="' + open + '">' + (open ? 'Ẩn dịch' : 'Dịch') + '</button>' : '') + '</div>' +
-      (open ? vi.map(v => '<p class="c-vi">' + esc(v) + '</p>').join('') : '') + '</div>';
-  }
   return h + '</div>';
 }
 function groups(){
@@ -11930,7 +11934,7 @@ function chatMainHtml(){
   return '<div class="chat-in"><header class="c-top"><button class="c-back" data-action="c-exit" aria-label="Thoát trò chuyện">' + BACK + '</button>' +
     '<button class="c-who" data-action="c-set" aria-label="Cài đặt trò chuyện với Christine">' + avC('lg') +
     '<span class="c-name"><b>Christine<i aria-hidden="true">›</i></b><span><i class="c-dot"></i>Berlin · đang hoạt động</span></span></button>' +
-    '<span class="c-lvl" id="c-lvl">' + curLvl().k + '</span></header>' +
+    '<button class="c-lvl" id="c-lvl" data-action="c-lvl" aria-label="Trình độ Christine nói: ' + chatLvl() + '. Chạm để đổi">' + chatLvl() + ' ▾</button></header>' +
     '<div class="c-msgs" id="c-msgs">' + msgsHtml() + '</div>' +
     '<footer class="c-compose"><div id="c-pend">' + pendHtml() + '</div>' +
     '<div class="c-keys">' + ['ä', 'ö', 'ü', 'ß'].map(k => '<button class="key" data-action="key" data-ch="' + k + '" aria-label="Chèn ' + k + '">' + k + '</button>').join('') + '</div>' +
@@ -11990,7 +11994,7 @@ function refreshMsgs(scroll){
   if (!box || route !== 'chat' || cv.page !== 'chat') return;
   const near = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
   box.innerHTML = msgsHtml();
-  const l = $('#c-lvl'); if (l) l.textContent = curLvl().k;
+  const l = $('#c-lvl'); if (l){ l.textContent = chatLvl() + ' ▾'; l.setAttribute('aria-label', 'Trình độ Christine nói: ' + chatLvl() + '. Chạm để đổi'); }
   if (scroll || near) toBottom();
 }
 function sizeInput(){ const i = $('#chat-in'); if (!i) return; i.style.height = 'auto'; i.style.height = Math.min(120, i.scrollHeight) + 'px'; i.style.overflowY = i.scrollHeight > 120 ? 'auto' : 'hidden'; }
@@ -12046,6 +12050,14 @@ const LVL_STYLE = {
   A2:'A2: câu đơn giản, có thể dùng Perfekt, weil/dass/wenn, so sánh, từ vựng đời sống. Câu tối đa khoảng 12 từ.',
   B1:'B1: tiếng Đức đời thường tự nhiên, có thể dùng Nebensatz, Konjunktiv II lịch sự, thành ngữ phổ biến, ít tiếng lóng.'
 };
+function lvlVocab(k){
+  const W = LESSONS.filter(L => L.lvl.indexOf(k) === 0).reduce((a, L) => a.concat(L.words), []);
+  const known = W.filter(w => state.known[w.id]);
+  const pool = (known.length >= 40 ? known : W).slice();
+  const out = [];
+  while (pool.length && out.length < 70) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].de.replace(/\s*\(.*?\)\s*/g, ' ').replace(/,.*$/, '').trim());
+  return out;
+}
 function chatPrompt(){
   const M = chat.msgs.slice(-16);
   /* the learner's messages Christine has not answered yet */
@@ -12063,7 +12075,8 @@ function chatPrompt(){
     'Bạn là Christine: cô gái người Đức sinh năm 2000, đang sống ở Berlin. Dịu dàng, thông minh, kiên nhẫn, ấm áp, hơi tinh nghịch. Bạn đang nhắn tin Messenger với một người bạn thân người Việt đang học tiếng Đức.',
     'Cách nhắn: tự nhiên, trẻ trung, gần gũi như bạn thân, xưng "du", thỉnh thoảng dùng emoji. Không giảng bài, không nói như giáo viên. Hay hỏi lại để câu chuyện tiếp tục, kể cả chuyện của bạn (Berlin, công việc, bạn bè, cuối tuần, đồ ăn…), các chi tiết bịa ra phải nhất quán với những gì đã nói.',
     'Trả lời bằng 1–3 tin ngắn (mỗi tin tối đa 2 câu), như người thật nhắn tin. Luôn viết tiếng Đức, kể cả khi bạn kia viết tiếng Việt hay tiếng Anh (khi đó giúp họ nói câu đó bằng tiếng Đức).',
-    'Trình độ tiếng Đức phải dùng: ' + (LVL_STYLE[curLvl().k] || LVL_STYLE.A1),
+    'Trình độ tiếng Đức phải dùng: ' + (LVL_STYLE[chatLvl()] || LVL_STYLE.A1) + ' Chỉ dùng ngữ pháp của trình độ này hoặc thấp hơn.',
+    'Từ vựng: chủ yếu dùng các từ trong sách trình độ ' + chatLvl() + ' mà bạn kia đang học (dùng tự nhiên vài từ mỗi lượt, không liệt kê, không giải thích): ' + lvlVocab(chatLvl()).filter(Boolean).join('; ') + '.',
     'Nếu có ảnh: nhìn kỹ và nói cụ thể điều bạn thấy (nơi chốn, món ăn, người, thời tiết, chữ trong ảnh), rồi phản ứng như một người bạn.',
     'Sửa lỗi: chỉ xét các tin của bạn kia có ghi (tin mới). Nếu có lỗi thật (ngữ pháp, chính tả, chọn từ, viết hoa danh từ, thiếu ä/ö/ü/ß, mạo từ, đuôi, trật tự từ) thì điền "sua" cho lỗi quan trọng nhất; bỏ qua dấu câu. Nếu đúng hết hoặc họ không viết tiếng Đức thì "sua": null. Đừng nhắc lại lỗi trong tin nhắn trò chuyện.',
     'Thỉnh thoảng (khoảng 1/3 số lần, khi hợp cảm xúc) thả một biểu tượng cảm xúc vào tin mới nhất của bạn kia: một trong ❤️ 😆 😮 😢 😠 👍; nếu không thì "".',
@@ -12099,7 +12112,7 @@ async function claudeReply(smp, p, onTin){
   const text = p.sys + '\n\n' + p.user + (p.imgs.length && !images.length ? '\n(Lưu ý: bạn không xem được ảnh lần này; hãy hỏi bạn kia ảnh có gì.)' : '');
   const opts = {modelTier:'quick', cache:false, onText: x => onTin && streamTins(x.text, onTin)};
   if (images.length) opts.images = images;
-  const r = await smp(text, opts);
+  const r = await Promise.race([smp(text, opts), sleep(60000).then(() => { throw {code:'network'}; })]);
   return cleanReply(r && r.text);
 }
 /* hand each finished message to the chat while the rest is still being written */
@@ -12138,6 +12151,7 @@ async function readSse(r, onText){
   if (r.body && r.body.getReader){
     const rd = r.body.getReader(), dec = new TextDecoder();
     for (;;){ const {done, value} = await rd.read(); if (done) break; eat(dec.decode(value, {stream: true})); }
+    eat(dec.decode());
   } else eat(await r.text());
   eat('\n');
   return {txt, fin};
@@ -12154,7 +12168,7 @@ async function geminiReply(key, p, onTin){
     const {model, level, think} = tries[n];
     {
       const body = {systemInstruction:{parts:[{text: p.sys}]}, contents:[{role:'user', parts}],
-        generationConfig:{responseMimeType:'application/json', temperature:0.9, maxOutputTokens:900,
+        generationConfig:{responseMimeType:'application/json', temperature:0.9, maxOutputTokens:2048,
           responseSchema:{type:'OBJECT', propertyOrdering:['tin','sua','tha_tim'], properties:{
             tin:{type:'ARRAY', items:{type:'OBJECT', propertyOrdering:['de','vi'], properties:{de:{type:'STRING'}, vi:{type:'STRING'}}, required:['de','vi']}},
             sua:{type:'OBJECT', nullable:true, properties:{sai:{type:'STRING'}, dung:{type:'STRING'}, giai_thich:{type:'STRING'}}},
@@ -12165,10 +12179,11 @@ async function geminiReply(key, p, onTin){
       try { r = await geminiCall(key, model, body, ctl); } catch (e) { clearTimeout(tm); throw e; }
       if (r.ok){
         let out;
-        try { out = await readSse(r, txt => onTin && streamTins(txt, onTin)); }
+        let got = false;
+        try { out = await readSse(r, txt => onTin && streamTins(txt, (i, x) => { got = true; onTin(i, x); })); }
         catch (e) { throw {code:'network'}; }
         finally { clearTimeout(tm); }
-        if (!out.txt){ last = {code: out.fin === 'SAFETY' ? 'safety' : 'bad_shape'}; continue; }
+        if (!out.txt || (out.fin === 'MAX_TOKENS' && !got)){ last = {code: out.fin === 'SAFETY' ? 'safety' : 'bad_shape'}; continue; }
         lsSet(LS_GM, {model, think});
         return cleanReply(out.txt);
       }
@@ -12195,8 +12210,9 @@ function aiErr(e){
 async function getReply(p, onTin){
   const smp = await getSample();
   if (smp){
-    try { return await claudeReply(smp, p, onTin); }
-    catch (e) { if (!chat.prefs.gk || !(e && (e.code === 'not_granted' || e.code === 'capability_disabled' || e.code === 'rate_limited'))) throw e; }
+    let got = false;
+    try { return await claudeReply(smp, p, onTin && ((i, x) => { got = true; onTin(i, x); })); }
+    catch (e) { if (got || !chat.prefs.gk || !(e && (e.code === 'not_granted' || e.code === 'capability_disabled' || e.code === 'rate_limited'))) throw e; }
   }
   if (chat.prefs.gk) return geminiReply(chat.prefs.gk, p, onTin);
   throw {code:'need_key'};
@@ -12221,8 +12237,7 @@ async function askChristine(){
       v.tin.forEach((x, i) => put(i, x));
       mark();
       const a = asked(), tgt = a[a.length - 1];
-      if (tgt && v.sua) tgt.fix = v.sua;
-      if (tgt && v.r) tgt.r = v.r;
+      if (tgt && (v.sua || v.r)){ if (v.sua) tgt.fix = v.sua; if (v.r) tgt.r = v.r; tgt.u = Date.now() + 1; }
       saveChat();
     } catch (e) { if (!shown) throw e; mark(); saveChat(); }
   } catch (e) {
@@ -12264,14 +12279,17 @@ function closePicker(){
   const p = $('#picker'); if (p) p.remove();
   if (cv.pick){ const b = document.querySelector('.bw.held'); if (b) b.classList.remove('held'); cv.pick = null; }
 }
+/* press and hold one of Christine's messages: Nghe / Dịch for that message only */
 function openPicker(bw){
   closePicker();
-  const id = bw.dataset.mid, m = chat.msgs.find(x => x.id === id); if (!m) return;
+  const id = bw.dataset.mid, m = chat.msgs.find(x => x.id === id); if (!m || m.from !== 'c' || !m.text) return;
   cv.pick = id; bw.classList.add('held');
   try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+  ChVoice.prefetch(m.text);
   const r = bw.getBoundingClientRect(), p = document.createElement('div');
-  p.className = 'picker'; p.id = 'picker'; p.setAttribute('role', 'group'); p.setAttribute('aria-label', 'Thả cảm xúc');
-  p.innerHTML = REACTS.map(e => '<button data-action="c-react" data-e="' + e + '" aria-pressed="' + (m.r === e) + '">' + e + '</button>').join('');
+  p.className = 'picker menu'; p.id = 'picker'; p.setAttribute('role', 'group'); p.setAttribute('aria-label', 'Tin nhắn của Christine');
+  p.innerHTML = '<button data-action="c-say">' + SPK_S + 'Nghe</button>' +
+    (m.vi ? '<button data-action="c-tr">' + (cv.open[id] ? 'Ẩn dịch' : 'Dịch') + '</button>' : '');
   chatRoot().appendChild(p);
   const w = p.offsetWidth, top = r.top - 56 < 70 ? r.bottom + 8 : r.top - 56;
   p.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, m.from === 'me' ? r.right - w : r.left)) + 'px';
@@ -12279,14 +12297,105 @@ function openPicker(bw){
 }
 document.addEventListener('pointerdown', e => {
   if (route !== 'chat') return;
-  if (cv.pick && !e.target.closest('#picker')){ closePicker(); }
+  if ($('#picker') && !e.target.closest('#picker, #c-lvl')){ closePicker(); }
   const bw = e.target.closest('#c-msgs .bw'); if (!bw) return;
   clearTimeout(lp && lp.t);
-  lp = {x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; openPicker(bw); }, 430)};
+  lp = {x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; const cur = document.querySelector('#c-msgs .bw[data-mid="' + bw.dataset.mid + '"]'); if (cur) openPicker(cur); }, 430)};
 });
 document.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10){ clearTimeout(lp.t); lp = null; } });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (lp){ clearTimeout(lp.t); lp = null; } }));
 document.addEventListener('contextmenu', e => { const bw = e.target.closest('#c-msgs .bw'); if (bw){ e.preventDefault(); if (lp){ clearTimeout(lp.t); lp = null; } openPicker(bw); } });
+/* the level menu under the A1 / A2 / B1 button */
+function openLvlMenu(btn){
+  closePicker();
+  const r = btn.getBoundingClientRect(), p = document.createElement('div');
+  p.className = 'picker menu'; p.id = 'picker'; p.setAttribute('role', 'group'); p.setAttribute('aria-label', 'Chọn trình độ');
+  p.innerHTML = ['A1', 'A2', 'B1'].map(k => '<button data-action="c-lvl-set" data-v="' + k + '" aria-pressed="' + (chatLvl() === k) + '">' + k + '</button>').join('');
+  chatRoot().appendChild(p);
+  p.style.left = Math.max(8, r.right - p.offsetWidth) + 'px'; p.style.top = (r.bottom + 6) + 'px';
+}
+/* Christine's own voice: young, soft and natural (Claude voice inside Claude, Gemini voice with the key, else the phone's best German voice) */
+const LS_TM = 'wortkasten:tm';
+const TTS_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
+const ChVoice = {
+  ctx: null, src: null, cache: new Map(), ttsP: null, el: null, tok: 0,
+  keep(text, p){ this.cache.set(text, p); if (this.cache.size > 15) this.cache.delete(this.cache.keys().next().value); },
+  clean: s => s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim(),
+  unlock(){
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      if (!this.ctx){ const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (e) {}
+  },
+  claudeTts(){
+    if (!this.ttsP){ const c = window.claude; this.ttsP = c && typeof c.use === 'function' ? Promise.resolve(c.use('tts')).catch(() => null) : Promise.resolve(null); }
+    return this.ttsP;
+  },
+  async gemini(text){
+    const key = chat.prefs.gk; if (!key || !this.ctx) return null;
+    const saved = lsGet(LS_TM, null), models = TTS_MODELS.slice();
+    if (saved && models.indexOf(saved) > 0){ models.splice(models.indexOf(saved), 1); models.unshift(saved); }
+    for (const model of models){
+      let r;
+      try {
+        r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key': key},
+          body: JSON.stringify({contents:[{parts:[{text: 'Sprich wie eine junge Frau aus Berlin (25 Jahre), die mit ihrer besten Freundin redet: natürlich, sanft, süß und warm, in normalem Tempo. Lies nur diesen Text vor: ' + text}]}],
+            generationConfig:{responseModalities:['AUDIO'], speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Leda'}}}}})});
+      } catch (e) { return null; }
+      if (r.status === 401 || r.status === 403 || r.status === 429) return null;
+      if (!r.ok) continue;
+      const j = await r.json().catch(() => ({}));
+      const part = (((((j.candidates || [])[0] || {}).content || {}).parts) || []).find(x => x.inlineData && x.inlineData.data);
+      if (!part) continue;
+      try {
+        const rate = +((/rate=(\d+)/.exec(part.inlineData.mimeType || '') || [])[1]) || 24000;
+        const bin = atob(part.inlineData.data), n = bin.length >> 1, buf = this.ctx.createBuffer(1, n, rate), ch = buf.getChannelData(0);
+        for (let i = 0; i < n; i++){ let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; ch[i] = v / 32768; }
+        lsSet(LS_TM, model);
+        return buf;
+      } catch (e) { continue; }
+    }
+    return null;
+  },
+  prefetch(text){
+    text = this.clean(text);
+    if (!text || this.cache.has(text) || !chat.prefs.gk) return;
+    this.claudeTts().then(t => {
+      if (t || this.cache.has(text)) return;
+      this.unlock();
+      const p = this.gemini(text).catch(() => null); this.keep(text, p);
+      p.then(b => { if (!b) this.cache.delete(text); });
+    });
+  },
+  stop(){
+    this.tok++;
+    try { if (this.src) this.src.stop(); } catch (e) {}
+    try { if (Speech.ok) speechSynthesis.cancel(); } catch (e) {}
+    this.src = null; if (this.el){ this.el.classList.remove('speaking'); this.el = null; }
+    this.claudeTts().then(t => { if (t) try { t.stop(); } catch (e) {} });
+  },
+  async say(text, bw){
+    this.unlock(); this.stop();
+    const tok = this.tok;
+    text = this.clean(text); if (!text) return;
+    this.el = bw || null; if (bw) bw.classList.add('speaking');
+    const done = () => { if (bw) bw.classList.remove('speaking'); if (this.el === bw) this.el = null; };
+    const t = await this.claudeTts();
+    if (t){ try { await t.speak(text, {voice:'airy', language:'de'}); done(); return; } catch (e) { if (tok !== this.tok || (e && e.code === 'viewer_stopped')){ done(); return; } } }
+    let p = this.cache.get(text);
+    if (!p && chat.prefs.gk){ p = this.gemini(text).catch(() => null); this.keep(text, p); }
+    const buf = p ? await p : null;
+    if (tok !== this.tok){ done(); return; }
+    if (buf && this.ctx){
+      const s = this.ctx.createBufferSource(); s.buffer = buf; s.connect(this.ctx.destination);
+      s.onended = () => { if (this.src === s) this.src = null; done(); };
+      this.src = s; s.start(); return;
+    }
+    this.cache.delete(text); done();
+    chatVoiceSay(text, null);
+  }
+};
 function chatVoiceSay(text, btn){
   const fem = Speech.voices.find(v => /(Anna|Helena|Petra|Katja|Seraphina|Amala|Marlene|Vicki|Hedda|Katharina|Female|weiblich)/i.test(v.name || ''));
   const old = Speech.voice;
@@ -12296,7 +12405,7 @@ function chatVoiceSay(text, btn){
 }
 function chatAction(a, el){
   switch (a){
-    case 'c-exit': closePicker(); stopAudio(); setRoute(cv.from && cv.from !== 'chat' ? cv.from : 'vocab'); return true;
+    case 'c-exit': closePicker(); stopAudio(); ChVoice.stop(); setRoute(cv.from && cv.from !== 'chat' ? cv.from : 'vocab'); return true;
     case 'c-set': closePicker(); cv.page = 'set'; cv.keyMsg = ''; renderChat(); return true;
     case 'c-set-back': cv.page = 'chat'; renderChat(); return true;
     case 'c-send': chatSend(); return true;
@@ -12313,16 +12422,22 @@ function chatAction(a, el){
         chat.clearedAt = Date.now(); chat.msgs = []; cv.open = {}; cv.err = ''; saveChat(); cv.page = 'chat'; renderChat();
       }
       return true;
-    case 'c-tr': { const k = el.dataset.g; cv.open[k] = !cv.open[k]; refreshMsgs(false); return true; }
+    case 'c-tr': { const k = cv.pick; closePicker(); if (k){ cv.open[k] = !cv.open[k]; refreshMsgs(false); } return true; }
     case 'c-say': {
-      const k = el.dataset.g, g = groups().find(x => x[0].id === k);
-      if (g) chatVoiceSay(g.map(m => m.text).join(' '), el);
+      const k = cv.pick, m = chat.msgs.find(x => x.id === k);
+      ChVoice.unlock(); closePicker();
+      if (m) ChVoice.say(m.text, document.querySelector('#c-msgs .bw[data-mid="' + k + '"]'));
       return true;
     }
-    case 'c-react': {
-      const m = chat.msgs.find(x => x.id === cv.pick);
-      if (m){ m.r = m.r === el.dataset.e ? '' : el.dataset.e; if (!m.r) delete m.r; m.u = Date.now(); saveChat(); }
-      closePicker(); refreshMsgs(false); return true;
+    case 'c-lvl': if ($('#picker')) closePicker(); else openLvlMenu(el); return true;
+    case 'c-lvl-set': {
+      closePicker();
+      if (el.dataset.v !== chatLvl()){
+        setPrefs({lvl: el.dataset.v});
+        const l = $('#c-lvl'); if (l){ l.textContent = chatLvl() + ' ▾'; l.setAttribute('aria-label', 'Trình độ Christine nói: ' + chatLvl() + '. Chạm để đổi'); }
+        toast('Christine sẽ nói theo trình độ ' + chatLvl() + ' từ tin tiếp theo.');
+      }
+      return true;
     }
   }
   return false;
