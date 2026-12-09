@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-eb75cb298d60">
+<meta name="wk-version" content="wk-95157965a864">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -10215,7 +10215,12 @@ const Store = {
       this.last = Date.now(); Sb.err = '';
       if (route === 'stats') render();
     } catch (e) {
-      if (be.name === 'sb'){ Sb.err = Sb.say(e); if (e && e.code === 'auth'){ Sb.signOut(); this.be = null; } if (route === 'stats') render(); }
+      if (be.name === 'sb'){
+        Sb.err = Sb.say(e); if (e && e.code === 'auth'){ Sb.signOut(); this.be = null; }
+        if (route === 'stats') render();
+        /* the account is unreachable from here (e.g. inside Claude): keep Claude's own storage working */
+        if (!this.be && !this.triedClaude){ this.triedClaude = true; const cb = await claudeBackend(); if (cb){ this.be = cb; this.schedule(); this.schedule('chat'); } }
+      }
     }
   },
   schedule(k){
@@ -10280,7 +10285,7 @@ function unionProgress(src){
 /* the learner's own account: Supabase Auth + one table, called over plain HTTPS (no library).
    Table: user_data(user_id uuid, key text, value jsonb, updated_at timestamptz), primary key (user_id, key), row level security: user_id = auth.uid().
    SB_URL and SB_KEY are the project's public address and public (anon) key: safe to ship, every row is locked to its owner. */
-const SB_URL = '', SB_KEY = '';
+const SB_URL = 'https://ryymogafeteaskkefbsx.supabase.co', SB_KEY = 'sb_publishable_4itEbWEnhGOIiBxGWVXaaw_bYK09mp5';
 const LS_SB = 'wortkasten:sb';
 const Sb = {
   err:'', fresh:false,
@@ -10295,7 +10300,9 @@ const Sb = {
     opts = opts || {};
     const c = this.cfg(); if (!c) throw {code:'nocfg'};
     const h = Object.assign({apikey: c.key, 'Content-Type': 'application/json'}, opts.headers || {});
-    h.Authorization = 'Bearer ' + (auth === false ? c.key : await this.token());
+    /* a publishable key goes only in apikey; a signed-in call also carries the user's token */
+    if (auth !== false) h.Authorization = 'Bearer ' + await this.token();
+    else if (/^eyJ/.test(c.key)) h.Authorization = 'Bearer ' + c.key;
     let r;
     try { r = await fetch(c.url + path, {method: opts.method || 'GET', headers: h, body: opts.body}); }
     catch (e) { throw {code:'network'}; }
@@ -11777,7 +11784,7 @@ function cleanPrefs(p, base){
   return {color: COLORS.some(c => c[0] === p.color) ? p.color : base.color,
     avMe: typeof p.avMe === 'string' && IMG_RE.test(p.avMe) ? p.avMe : (p.avMe === '' ? '' : base.avMe),
     avC: typeof p.avC === 'string' && IMG_RE.test(p.avC) ? p.avC : (p.avC === '' ? '' : base.avC),
-    gk: typeof p.gk === 'string' && /^[A-Za-z0-9_\-]{20,120}$/.test(p.gk) ? p.gk : (p.gk === '' ? '' : base.gk),
+    gk: typeof p.gk === 'string' && /^[A-Za-z0-9_.\-]{20,200}$/.test(p.gk) ? p.gk : (p.gk === '' ? '' : base.gk),
     pAt: +p.pAt || 0};
 }
 let chat = freshChat();
@@ -11929,7 +11936,7 @@ function chatSetHtml(){
       (inClaude ? '<p>Trong Claude, Christine dùng Claude để trả lời. Khi dùng bản app trên điện thoại (GitHub), Christine dùng khóa Gemini miễn phí bên dưới.</p>' : '') +
       (gk ? '<p class="c-ok">Đã lưu khóa Gemini ✓ (…' + esc(gk.slice(-4)) + ')</p><button class="c-btn" data-action="c-key-del">Xóa khóa này</button>'
         : '<p>Lấy khóa miễn phí của Google (1 phút, không cần thẻ):<br>1. Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> và đăng nhập Google.<br>2. Bấm <b>Create API key</b>, rồi sao chép khóa.<br>3. Dán vào ô dưới và bấm Lưu.</p>' +
-          '<label class="sr" for="c-key">Khóa Gemini</label><input id="c-key" class="c-field" type="text" placeholder="Dán khóa bắt đầu bằng AIza…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
+          '<label class="sr" for="c-key">Khóa Gemini</label><input id="c-key" class="c-field" type="text" placeholder="Dán khóa Gemini vào đây" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
           '<button class="c-btn pri" data-action="c-key-save"' + (cv.keyBusy ? ' disabled' : '') + '>' + (cv.keyBusy ? 'Đang kiểm tra…' : 'Lưu khóa') + '</button>') +
       (cv.keyMsg ? '<p role="status">' + esc(cv.keyMsg) + '</p>' : '') +
       '<p>Khóa chỉ lưu trong máy bạn và tài khoản của bạn. Gói miễn phí của Google có giới hạn số tin mỗi ngày, đủ để trò chuyện hằng ngày.</p></section>' +
@@ -12165,7 +12172,7 @@ async function askChristine(){
 }
 async function saveKey(){
   const i = $('#c-key'), k = (i ? i.value : '').trim().replace(/\s+/g, '');
-  if (!/^[A-Za-z0-9_\-]{20,120}$/.test(k)){ cv.keyMsg = 'Khóa chưa đúng. Hãy sao chép cả đoạn khóa (thường bắt đầu bằng AIza).'; renderChat(); return; }
+  if (!/^[A-Za-z0-9_.\-]{20,200}$/.test(k)){ cv.keyMsg = 'Khóa chưa đúng. Hãy sao chép cả đoạn khóa (thường bắt đầu bằng AIza hoặc AQ.).'; renderChat(); return; }
   cv.keyBusy = true; cv.keyMsg = ''; renderChat();
   let ok = false, msg = '';
   try {
