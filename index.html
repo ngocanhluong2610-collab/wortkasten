@@ -2,10 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-8b47f742f42f">
+<meta name="wk-version" content="wk-f95c2ed49a6d">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
-<meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
+<meta name="description" content="Há»c tá»« vá»±ng tiáº¿ng Äá»©c A1, A2, B1: tháº» láº­t, Ä‘áº·t cÃ¢u, phÃ¡t Ã¢m tiáº¿ng Äá»©c. DÃ¹ng Ä‘Æ°á»£c cáº£ khi khÃ´ng cÃ³ máº¡ng.">
 <meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12831,6 +12831,7 @@ Sb.probe();
     clearTimeout(say.t); say.t = setTimeout(function(){ t.hidden = true; }, msg.length > 80 ? 12000 : 6000);
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  try { if (sessionStorage.getItem('wk-updated')){ sessionStorage.removeItem('wk-updated'); setTimeout(function(){ say('ÄÃ£ cáº­p nháº­t app lÃªn báº£n má»›i nháº¥t âœ“'); }, 600); } } catch (x) {}
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   var hadController = !!navigator.serviceWorker.controller;
   /* an iPhone keeps the home-screen app apart from Safari (its own storage and offline copy) */
@@ -12842,9 +12843,15 @@ Sb.probe();
     var seen = null; try { seen = localStorage.getItem(KEY); } catch (x) {}
     try { localStorage.setItem(KEY, d.version); } catch (x) {}
     if (seen === d.version) return;
-    if (hadController || seen) say('Đã cập nhật bản mới. Đóng hẳn app rồi mở lại để dùng bản mới.');
-    else if (ios && !standalone) say('Đã tải xong. Để học như một app, kể cả khi không có mạng: bấm nút Chia sẻ → Thêm vào MH chính, rồi mở app từ màn hình chính một lần khi có mạng.');
-    else say('Đã tải xong. Từ giờ app dùng được cả khi không có mạng.');
+    if (hadController || seen){
+      /* the new version is ready: switch to it by itself, never in the middle of typing */
+      var busy = function(){ var a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT') && a.value; };
+      var go = function(){ try { sessionStorage.setItem('wk-updated', '1'); } catch (x) {} location.reload(); };
+      if (!busy()) setTimeout(go, 400);
+      else document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && !busy()) go(); });
+    }
+    else if (ios && !standalone) say('ÄÃ£ táº£i xong. Äá»ƒ há»c nhÆ° má»™t app, ká»ƒ cáº£ khi khÃ´ng cÃ³ máº¡ng: báº¥m nÃºt Chia sáº» â†’ ThÃªm vÃ o MH chÃ­nh, rá»“i má»Ÿ app tá»« mÃ n hÃ¬nh chÃ­nh má»™t láº§n khi cÃ³ máº¡ng.');
+    else say('ÄÃ£ táº£i xong. Tá»« giá» app dÃ¹ng Ä‘Æ°á»£c cáº£ khi khÃ´ng cÃ³ máº¡ng.');
   });
   /* look for a new upload each time the app opens or comes back to the screen */
   window.addEventListener('load', function(){
