@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-6975868603b1">
+<meta name="wk-version" content="wk-d006f56ba9a8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -12047,7 +12047,7 @@ const LVL_STYLE = {
   B1:'B1: tiếng Đức đời thường tự nhiên, có thể dùng Nebensatz, Konjunktiv II lịch sự, thành ngữ phổ biến, ít tiếng lóng.'
 };
 function chatPrompt(){
-  const M = chat.msgs.slice(-24);
+  const M = chat.msgs.slice(-16);
   /* the learner's messages Christine has not answered yet */
   const fresh = M.filter(m => m.from === 'me' && !m.ans);
   const picM = fresh.filter(m => m.img).slice(-3);
@@ -12097,11 +12097,12 @@ async function claudeReply(smp, p){
   let images = [];
   if (p.imgs.length){ try { const lim = smp.limits ? await smp.limits() : null; if (lim && lim.images) images = p.imgs.map(dataUrlBlob); } catch (e) {} }
   const text = p.sys + '\n\n' + p.user + (p.imgs.length && !images.length ? '\n(Lưu ý: bạn không xem được ảnh lần này; hãy hỏi bạn kia ảnh có gì.)' : '');
-  const opts = {modelTier:'default', cache:false};
+  const opts = {modelTier:'quick', cache:false};
   if (images.length) opts.images = images;
   return cleanReply(await smp.json(text, opts));
 }
-const GEM_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+/* fastest first: the lite model answers a short chat message in about a second or two */
+const GEM_MODELS = [['gemini-3.5-flash-lite', 'minimal'], ['gemini-3.8-flash', 'low'], ['gemini-3.6-flash', 'low']];
 async function geminiCall(key, model, body){
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
   try {
@@ -12112,11 +12113,11 @@ async function geminiCall(key, model, body){
 async function geminiReply(key, p){
   const parts = [{text: p.user}].concat(p.imgs.map(d => ({inlineData:{mimeType: d.slice(5, d.indexOf(';')), data: d.slice(d.indexOf(',') + 1)}})));
   let last = null;
-  for (const model of GEM_MODELS){
+  for (const [model, level] of GEM_MODELS){
     for (const think of [true, false]){
       const body = {systemInstruction:{parts:[{text: p.sys}]}, contents:[{role:'user', parts}],
-        generationConfig:{responseMimeType:'application/json', temperature:0.9, maxOutputTokens:2048}};
-      if (think) body.generationConfig.thinkingConfig = {thinkingLevel:'low'};
+        generationConfig:{responseMimeType:'application/json', temperature:0.9, maxOutputTokens:900}};
+      if (think) body.generationConfig.thinkingConfig = {thinkingLevel: level};
       const r = await geminiCall(key, model, body);
       if (r.ok){
         const j = await r.json().catch(() => ({}));
@@ -12164,7 +12165,7 @@ async function askChristine(){
     if (tgt && v.sua) tgt.fix = v.sua;
     if (tgt && v.r) tgt.r = v.r;
     for (let i = 0; i < v.tin.length; i++){
-      if (i){ cv.busy = true; refreshMsgs(true); await sleep(Math.min(1800, 500 + v.tin[i].de.length * 25)); }
+      if (i){ cv.busy = true; refreshMsgs(true); await sleep(Math.min(900, 250 + v.tin[i].de.length * 10)); }
       chat.msgs.push({id: uid8(), t: Date.now(), from:'c', text: v.tin[i].de, vi: v.tin[i].vi});
       cv.busy = i < v.tin.length - 1;
       saveChat(); refreshMsgs(true);
