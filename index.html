@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-95157965a864">
+<meta name="wk-version" content="wk-6975868603b1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -10287,8 +10287,15 @@ function unionProgress(src){
    SB_URL and SB_KEY are the project's public address and public (anon) key: safe to ship, every row is locked to its owner. */
 const SB_URL = 'https://ryymogafeteaskkefbsx.supabase.co', SB_KEY = 'sb_publishable_4itEbWEnhGOIiBxGWVXaaw_bYK09mp5';
 const LS_SB = 'wortkasten:sb';
+const APP_URL = 'https://ngocanhluong2610-collab.github.io/wortkasten/';
 const Sb = {
-  err:'', fresh:false,
+  err:'', fresh:false, blocked:false,
+  /* can this page reach the account server at all? (pages inside Claude usually cannot) */
+  async probe(){
+    const c = this.cfg(); if (!c || !(window.claude && typeof window.claude.use === 'function')) return;
+    try { await fetch(c.url + '/auth/v1/health', {headers:{apikey: c.key}}); this.blocked = false; }
+    catch (e) { this.blocked = true; if (route === 'stats') render(); }
+  },
   cfg(){
     if (SB_URL && SB_KEY) return {url:SB_URL, key:SB_KEY, fixed:true};
     const c = lsGet(LS_SB + ':cfg');
@@ -10350,12 +10357,22 @@ const Sb = {
   backend(){
     const self = this, merge = this.fresh; this.fresh = false;
     const uid = () => (self.sess() || {}).uid;
-    return {name:'sb', merge, imgs:4,
-      async get(k){ const rows = await self.call('/rest/v1/user_data?select=value&key=eq.' + k + '&user_id=eq.' + uid()); return rows && rows[0] ? rows[0].value : null; },
-      async set(k, v){ await self.call('/rest/v1/user_data?on_conflict=user_id,key', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify({user_id: uid(), key: k, value: v, updated_at: new Date().toISOString()})}); }};
+    const seen = {};
+    return {name:'sb', merge, imgs:4, seen,
+      async get(k){ const rows = await self.call('/rest/v1/user_data?select=value,updated_at&key=eq.' + k + '&user_id=eq.' + uid()); seen[k] = rows && rows[0] ? rows[0].updated_at : ''; return rows && rows[0] ? rows[0].value : null; },
+      async set(k, v){ const ts = new Date().toISOString(); await self.call('/rest/v1/user_data?on_conflict=user_id,key', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=representation'}, body: JSON.stringify({user_id: uid(), key: k, value: v, updated_at: ts})}).then(r => { seen[k] = r && r[0] ? r[0].updated_at : ts; }); },
+      /* tiny request: has anything changed since this device last read or wrote it? */
+      async changed(){ const rows = await self.call('/rest/v1/user_data?select=key,updated_at&user_id=eq.' + uid()); return (rows || []).some(r => r.updated_at !== seen[r.key]); }};
   }
 };
 let lastPull = Date.now();
+/* while the chat is open, pick up messages written on the other device */
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || !Store.be || Store.be.name !== 'sb' || route !== 'chat' || cv.busy) return;
+  if (Date.now() - lastPull < 12000) return;
+  lastPull = Date.now();
+  Store.be.changed().then(ch => { if (ch) Store.connect(); }).catch(() => {});
+}, 4000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') Store.pending().forEach(k => Store.flush(k));
   /* the home-screen app is rarely restarted: fetch the other devices' changes when it comes back */
@@ -10907,7 +10924,7 @@ let cs = null, ss = null, vs = null;
 const ps = {open:{}};
 function setRoute(r){
   stopAudio();
-  if (r === 'chat' && route !== 'chat'){ cv.from = route === 'intro' ? 'vocab' : route; cv.page = 'chat'; }
+  if (r === 'chat' && route !== 'chat'){ cv.from = route === 'intro' ? 'vocab' : route; cv.page = 'chat'; if (Store.be && Store.be.name === 'sb') Store.connect(); }
   route = r;
   if (location.hash.slice(1) !== r){ try { history.replaceState(null, '', '#' + r); } catch (e) { location.hash = r; } }
   render(); window.scrollTo(0, 0);
@@ -12265,6 +12282,11 @@ function acctHtml(){
       '<label class="sr" for="sb-url">Địa chỉ dự án</label><input id="sb-url" class="field" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<label class="sr" for="sb-key">Khóa công khai</label><input id="sb-key" class="field" placeholder="Khóa công khai (anon / publishable key)" autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<button class="btn btn-ghost" data-action="acct-cfg">Lưu cài đặt tài khoản</button>';
+  } else if (Sb.blocked){
+    /* inside Claude the page may not reach other websites: send the learner to the stand-alone app */
+    body = '<p class="vb-note">Bản app trong Claude không kết nối được tài khoản. Để tiến độ và cuộc trò chuyện giống nhau trên mọi máy, hãy dùng bản app riêng trên cả máy tính và điện thoại, rồi đăng nhập ở đó:</p>' +
+      '<a class="btn btn-primary" href="' + APP_URL + '" target="_blank" rel="noopener">Mở bản app riêng</a>' +
+      '<p class="vb-note">Trước khi chuyển, bấm <b>Lưu toàn bộ ra file</b> ở dưới, rồi mở file đó trong bản app riêng để mang theo tiến độ và cuộc trò chuyện ở đây.</p>';
   } else if (!s || !s.uid){
     body = '<p class="vb-note">Đăng nhập để tiến độ và cuộc trò chuyện tự đồng bộ giữa điện thoại, máy tính và mọi bản app.</p>' +
       '<label class="sr" for="sb-email">Email</label><input id="sb-email" class="field" type="email" placeholder="Email" autocomplete="username" autocapitalize="off" spellcheck="false">' +
@@ -12305,7 +12327,7 @@ async function acctAction(a){
         ac.msg = now ? 'Đã tạo tài khoản và đăng nhập.' : 'Đã tạo tài khoản. Hãy mở email, bấm link xác nhận, rồi quay lại bấm Đăng nhập.';
       } else { await Sb.signIn(email, pw); ac.msg = 'Đã đăng nhập.'; }
       if (Sb.signedIn()){ await Store.connect(); if (Sb.err) ac.msg = Sb.err; }
-    } catch (e) { ac.msg = Sb.say(e); }
+    } catch (e) { ac.msg = Sb.say(e); if (e && e.code === 'network' && window.claude){ Sb.blocked = true; ac.msg = ''; } }
     ac.busy = false; render();
   }
 }
@@ -12414,6 +12436,7 @@ if (location.hostname === 'localhost') window.__wk = {explainErrors, compare, pr
 Speech.init();
 render();
 Store.connect();
+Sb.probe();
 })();
 </script>
 <script>
