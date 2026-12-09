@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-f95c2ed49a6d">
+<meta name="wk-version" content="wk-11c2fb809e11">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Há»c tá»« vá»±ng tiáº¿ng Äá»©c A1, A2, B1: tháº» láº­t, Ä‘áº·t cÃ¢u, phÃ¡t Ã¢m tiáº¿ng Äá»©c. DÃ¹ng Ä‘Æ°á»£c cáº£ khi khÃ´ng cÃ³ máº¡ng.">
@@ -10938,7 +10938,7 @@ let cs = null, ss = null, vs = null;
 const ps = {open:{}};
 function setRoute(r){
   stopAudio();
-  if (r === 'chat' && route !== 'chat'){ cv.from = route === 'intro' ? 'vocab' : route; cv.page = 'chat'; if (Store.be && Store.be.name === 'sb') Store.connect(); setTimeout(() => ChVoice.warmRecent(), 800); }
+  if (r === 'chat' && route !== 'chat'){ cv.from = route === 'intro' ? 'vocab' : route; cv.page = 'chat'; if (Store.be && Store.be.name === 'sb') Store.connect(); }
   route = r;
   if (location.hash.slice(1) !== r){ try { history.replaceState(null, '', '#' + r); } catch (e) { location.hash = r; } }
   render(); window.scrollTo(0, 0);
@@ -12214,7 +12214,7 @@ async function geminiReply(key, p, onTin){
       clearTimeout(tm);
       if (r.status === 400 && n === 0 && saved) localStorage.removeItem(LS_GM);
       let msg = ''; try { msg = ((await r.json()).error || {}).message || ''; } catch (e) {}
-      last = {code: r.status === 429 ? 'rate' : 'http', status: r.status, msg};
+      last = {code: r.status === 429 ? (/per ?day|daily/i.test(msg) ? 'day' : 'rate') : 'http', status: r.status, msg};
       if (/api key|API_KEY/i.test(msg) || r.status === 401 || r.status === 403) throw {code:'key', msg};
       if (r.status === 400 && think) continue;   /* older model without thinking levels: ask again without it */
       while (n + 1 < tries.length && tries[n + 1].model === model) n++;   /* try the next model */
@@ -12225,6 +12225,7 @@ async function geminiReply(key, p, onTin){
 function aiErr(e){
   const c = e && e.code;
   if (c === 'key') return 'Khóa Gemini không dùng được. Hãy kiểm tra lại khóa trong cài đặt.';
+  if (c === 'day') return 'Hôm nay Christine đã dùng hết lượt nhắn tin miễn phí của Google. Ngày mai (sau khoảng 15 giờ chiều giờ Việt Nam) sẽ nhắn lại được nhé.';
   if (c === 'rate' || c === 'rate_limited') return 'Christine đang bận một chút (hết lượt miễn phí trong phút này). Đợi khoảng 1 phút rồi bấm Thử lại nhé.';
   if (c === 'network') return 'Không có mạng nên Christine chưa trả lời được.';
   if (c === 'safety') return 'Christine không trả lời được tin này. Hãy thử nói khác đi.';
@@ -12255,7 +12256,6 @@ async function askChristine(){
       mark(); shown++;
       chat.msgs.push({id: uid8(), t: Date.now(), from:'c', text: x.de, vi: x.vi});
       saveChat(); refreshMsgs(true);
-      ChVoice.warm(x.de);
     };
     try {
       const v = await getReply(p, put);
@@ -12558,7 +12558,11 @@ const ChVoice = {
     const buf = this.ctx.createBuffer(1, n, rate); buf.getChannelData(0).set(x.subarray(0, n));
     return buf;
   },
-  prefetch(text){ this.warm(text, true); },
+  prefetch(text){
+    /* start making the clip while the learner is still choosing Nghe/Dịch; skipped if the learner already has it or picks Dịch */
+    clearTimeout(this.pfT);
+    this.pfT = setTimeout(() => { if (document.querySelector('#picker')) this.warm(text, true); }, 900);
+  },
   stop(){
     this.tok++;
     try { if (this.src) this.src.stop(); } catch (e) {}
@@ -12591,9 +12595,8 @@ const ChVoice = {
     done();
     if (tok !== this.tok) return;
     /* never switch to the old robot voice once Christine has her own voice */
-    if (res && res.err === 'day'){ toast('Hôm nay giọng Christine đã dùng hết lượt miễn phí của Google. Ngày mai sẽ nghe lại được nhé.'); return; }
-    if (res && res.err === 'rate'){ toast('Giọng Christine đang nghỉ một chút (hết lượt miễn phí trong phút này). Đợi khoảng 1 phút rồi nghe lại nhé.'); return; }
-    if (res){ toast('Chưa tải được giọng của Christine. Kiểm tra mạng rồi bấm Nghe lại nhé.'); return; }
+    /* Google's free voice is used up (or unreachable): the phone's own voice, which has no limit, reads it instead */
+    if (res && (res.err === 'day' || res.err === 'rate')){ toast(res.err === 'day' ? 'Giọng Google hết lượt hôm nay, tạm dùng giọng của điện thoại.' : 'Giọng Google đang nghỉ một chút, tạm dùng giọng của điện thoại.'); }
     chatVoiceSay(text, null);   /* no Gemini key and no Claude voice: the phone's voice is the only one */
   }
 };
@@ -12624,7 +12627,7 @@ function chatAction(a, el){
       if (VOICES.some(v => v[0] === el.dataset.v)){
         setPrefs({tv: el.dataset.v, vAt: Date.now()}); renderChat();
         toast('Đã chọn giọng ' + el.dataset.v + ' cho Christine.');
-        ChVoice.gen++; ChVoice.q.length = 0; ChVoice.warmRecent();
+        ChVoice.gen++; ChVoice.q.length = 0;
       }
       return true;
     case 'c-key-del': if (confirm('Xóa khóa Gemini khỏi app?')){ setPrefs({gk: ''}); cv.keyMsg = ''; renderChat(); } return true;
