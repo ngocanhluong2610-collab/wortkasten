@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-c1c099da33b3">
+<meta name="wk-version" content="wk-2823c0dc092a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -12352,18 +12352,58 @@ const ChVoice = {
       if (r.status === 401 || r.status === 403 || r.status === 429) return null;
       if (!r.ok) continue;
       const j = await r.json().catch(() => ({}));
-      const part = (((((j.candidates || [])[0] || {}).content || {}).parts) || []).find(x => x.inlineData && x.inlineData.data);
-      if (!part) continue;
+      const parts = (((((j.candidates || [])[0] || {}).content || {}).parts) || []).filter(x => x.inlineData && x.inlineData.data);
+      if (!parts.length) continue;
       try {
-        const rate = +((/rate=(\d+)/.exec(part.inlineData.mimeType || '') || [])[1]) || 24000;
-        const bin = atob(part.inlineData.data), n = bin.length >> 1, buf = this.ctx.createBuffer(1, n, rate), ch = buf.getChannelData(0);
-        for (let i = 0; i < n; i++){ let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; ch[i] = v / 32768; }
+        const buf = this.decode(parts);
+        if (!buf) continue;
         if (!plain && tooLong(buf)){ this.plainOnly = true; mi--; continue; }
         lsSet(LS_TM, model);
         return buf;
       } catch (e) { continue; }
     }
     return null;
+  },
+  /* raw 16-bit sound (or a WAV file) from Google -> a clean clip without the noise burst at the end */
+  decode(parts){
+    let rate = 24000, pcm = '';
+    parts.forEach(pt => {
+      let bin = atob(pt.inlineData.data);
+      const m = /rate=(\d+)/.exec(pt.inlineData.mimeType || ''); if (m) rate = +m[1];
+      if (bin.slice(0, 4) === 'RIFF' && bin.slice(8, 12) === 'WAVE'){
+        /* a WAV file: read its rate and keep only the 'data' chunk, never the header */
+        const u32 = o => (bin.charCodeAt(o) | bin.charCodeAt(o + 1) << 8 | bin.charCodeAt(o + 2) << 16 | bin.charCodeAt(o + 3) << 24) >>> 0;
+        let o = 12, data = '';
+        while (o + 8 <= bin.length){
+          const id = bin.slice(o, o + 4), len = u32(o + 4);
+          if (id === 'fmt ') rate = u32(o + 12);
+          if (id === 'data'){ data = bin.slice(o + 8, o + 8 + len); break; }
+          o += 8 + len + (len & 1);
+        }
+        bin = data;
+      }
+      pcm += bin.length & 1 ? bin.slice(0, -1) : bin;
+    });
+    let n = pcm.length >> 1; if (n < 200) return null;
+    const x = new Float32Array(n);
+    for (let i = 0; i < n; i++){ let v = pcm.charCodeAt(2 * i) | (pcm.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; x[i] = v / 32768; }
+    /* cut a loud hiss at the very end: 20 ms windows that are loud and noise-like (many zero crossings) */
+    const W = Math.round(rate / 50), win = s => { let e = 0, z = 0; for (let i = s + 1; i < s + W; i++){ e += x[i] * x[i]; if ((x[i] >= 0) !== (x[i - 1] >= 0)) z++; } return {rms: Math.sqrt(e / W), zcr: z / W}; };
+    const rmsAll = []; for (let s = 0; s + W <= n; s += W) rmsAll.push(win(s).rms);
+    const loud = rmsAll.slice().sort((a, b) => a - b)[Math.floor(rmsAll.length * 0.7)] || 0;
+    let end = n - (n % W), cut = 0;
+    while (end - W > 0 && cut < rate * 0.8){
+      const w = win(end - W);
+      if (w.rms < 0.004 || (w.zcr > 0.3 && w.rms > loud * 0.5)){ end -= W; cut += W; } else break;
+    }
+    if (cut > 0 && cut < W * 3) end = n;   /* only a tiny bit: leave it, it is just the last sound fading */
+    n = Math.max(W, end);
+    /* soft start and soft end so the speaker never clicks */
+    const fi = Math.min(n >> 2, Math.round(rate * 0.008)), fo = Math.min(n >> 2, Math.round(rate * 0.06));
+    for (let i = 0; i < fi; i++) x[i] *= i / fi;
+    for (let i = 0; i < fo; i++) x[n - 1 - i] *= i / fo;
+    const buf = this.ctx.createBuffer(1, n, rate); buf.getChannelData(0).set(x.subarray(0, n));
+    return buf;
   },
   prefetch(text){
     text = this.clean(text);
@@ -12610,7 +12650,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* test hook, only on a local preview server */
-if (location.hostname === 'localhost') window.__wk = {explainErrors, compare, prepUser, checkGerman, checkMeaning, meaningGroups, SYN, fold, BY_ID, S_BY_ID, Rec, Speech, LESSONS: typeof LMAP !== 'undefined' ? LMAP : null, NOTES, normSent, orderVariantOk, orderFront: () => ORDER_FRONT, toks, makeBackup, applyBackup, chat: () => chat, cv, mergeChat, cleanReply, chatPrompt, askChristine, Sb, Store, unionProgress, fullBackup, openBackupFile};
+if (location.hostname === 'localhost') window.__wk = {explainErrors, compare, prepUser, checkGerman, checkMeaning, meaningGroups, SYN, fold, BY_ID, S_BY_ID, Rec, Speech, LESSONS: typeof LMAP !== 'undefined' ? LMAP : null, NOTES, normSent, orderVariantOk, orderFront: () => ORDER_FRONT, toks, makeBackup, applyBackup, chat: () => chat, cv, mergeChat, cleanReply, chatPrompt, askChristine, Sb, Store, unionProgress, fullBackup, openBackupFile, ChVoice};
 
 /* ---------- boot ---------- */
 Speech.init();
