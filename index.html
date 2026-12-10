@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-845782888b2a">
+<meta name="wk-version" content="wk-5e38f81415f6">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Há»c tá»« vá»±ng tiáº¿ng Äá»©c A1, A2, B1: tháº» láº­t, Ä‘áº·t cÃ¢u, phÃ¡t Ã¢m tiáº¿ng Äá»©c. DÃ¹ng Ä‘Æ°á»£c cáº£ khi khÃ´ng cÃ³ máº¡ng.">
@@ -11981,7 +11981,6 @@ function chatSetHtml(){
           '<button class="c-btn pri" data-action="c-key-save"' + (cv.keyBusy ? ' disabled' : '') + '>' + (cv.keyBusy ? 'Đang kiểm tra…' : 'Lưu khóa') + '</button>') +
       (cv.keyMsg ? '<p role="status">' + esc(cv.keyMsg) + '</p>' : '') +
       '<p>Khóa chỉ lưu trong máy bạn và tài khoản của bạn. Gói miễn phí của Google có giới hạn số tin mỗi ngày, đủ để trò chuyện hằng ngày.</p></section>' +
-    '<section class="c-card" id="c-vsec"><h2>Giọng của Christine</h2>' + chatVoiceListHtml() + '</section>' +
     '<section class="c-card"><h2>Riêng tư</h2><p>Cuộc trò chuyện và ảnh chỉ lưu trên máy này và trong tài khoản của bạn. Người khác mở app không xem được.</p>' +
       '<button class="c-btn danger" data-action="c-clear">Xóa cuộc trò chuyện</button></section>' +
   '</div></div>';
@@ -12301,16 +12300,17 @@ function closePicker(){
   const p = $('#picker'); if (p) p.remove();
   if (cv.pick){ const b = document.querySelector('.bw.held'); if (b) b.classList.remove('held'); cv.pick = null; }
 }
-/* press and hold one of Christine's messages: Nghe / Dịch for that message only */
+/* press and hold one of Christine's messages: Dịch (and Nghe, once her voice is on) for that message only */
 function openPicker(bw){
   closePicker();
   const id = bw.dataset.mid, m = chat.msgs.find(x => x.id === id); if (!m || m.from !== 'c' || !m.text) return;
+  /* Nghe is off until the learner approves Christine's new voice */
+  if (!CHAT_VOICE_ON && !m.vi){ toast('Tin này chưa có bản dịch.'); return; }
   cv.pick = id; bw.classList.add('held');
   try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
-  ChVoice.prefetch(m.text);
   const r = bw.getBoundingClientRect(), p = document.createElement('div');
   p.className = 'picker menu'; p.id = 'picker'; p.setAttribute('role', 'group'); p.setAttribute('aria-label', 'Tin nhắn của Christine');
-  p.innerHTML = '<button data-action="c-say">' + SPK_S + 'Nghe</button>' +
+  p.innerHTML = (CHAT_VOICE_ON ? '<button data-action="c-say">' + SPK_S + 'Nghe</button>' : '') +
     (m.vi ? '<button data-action="c-tr">' + (cv.open[id] ? 'Ẩn dịch' : 'Dịch') + '</button>' : '');
   chatRoot().appendChild(p);
   const w = p.offsetWidth, top = r.top - 56 < 70 ? r.bottom + 8 : r.top - 56;
@@ -12563,6 +12563,7 @@ const ChVoice = {
 /* Christine speaks with a German voice that lives on this phone: free, no limit, plays at once, works offline.
    The choice is kept per device (each phone or computer has its own voices). */
 const LS_CV = 'wortkasten:cv';
+const CHAT_VOICE_ON = false;   /* turned back on when the learner's chosen voice is built in */
 const FEM_RE = /(Anna|Helena|Petra|Katja|Seraphina|Amala|Marlene|Vicki|Hedda|Katharina|Louisa|Elke|Gisela|Ingrid|Klara|Maja|Tanja|Female|weiblich|Frau)/i;
 function chatVoices(){
   const fem = v => FEM_RE.test(v.name || '') ? 1 : 0;
@@ -12628,7 +12629,7 @@ function chatAction(a, el){
       }
       return true;
     case 'c-tr': { const k = cv.pick; closePicker(); if (k){ cv.open[k] = !cv.open[k]; refreshMsgs(false); } return true; }
-    case 'c-say': {
+    case 'c-say': { if (!CHAT_VOICE_ON) return true;
       const k = cv.pick, m = chat.msgs.find(x => x.id === k);
       ChVoice.unlock(); closePicker();
       if (m) ChVoice.say(m.text, document.querySelector('#c-msgs .bw[data-mid="' + k + '"]'));
