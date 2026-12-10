@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-11c2fb809e11">
+<meta name="wk-version" content="wk-845782888b2a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Há»c tá»« vá»±ng tiáº¿ng Äá»©c A1, A2, B1: tháº» láº­t, Ä‘áº·t cÃ¢u, phÃ¡t Ã¢m tiáº¿ng Äá»©c. DÃ¹ng Ä‘Æ°á»£c cáº£ khi khÃ´ng cÃ³ máº¡ng.">
@@ -372,7 +372,7 @@ button.c-lvl{display:inline-flex;align-items:center;gap:3px}
 .c-vrow .vn{flex:1;min-width:0}.c-vrow b{display:block;font-size:15px}.c-vrow small{color:var(--c-mut);font-size:12.5px}
 .c-vbtn{display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:99px;font-weight:600;font-size:13px;background:var(--c-soft);color:var(--c1);flex:none}
 .c-vbtn svg{width:14px;height:14px}.c-vbtn.pri{background:var(--c1);color:#fff}
-.c-vbtn.speaking{background:var(--c1);color:#fff}
+.c-vbtn.speaking,.c-vbtn.is-speaking{background:var(--c1);color:#fff}.bw.is-speaking .bub{outline:2px solid var(--c1)}
 .c-btn.danger{background:#FBEAEA;color:#C63B3B}
 .c-ok{color:#1D8456!important;font-weight:600}
 .acct .field{width:100%}
@@ -10455,10 +10455,11 @@ const Speech = {
     u.onend = u.onerror = () => { if (this.current === u) this.mark(null); };
     this.current = u;
     if (speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 70); }
+    else if (Date.now() - (this.cancelAt || 0) < 150) setTimeout(() => speechSynthesis.speak(u), 70);
     else speechSynthesis.speak(u);
   },
   mark(btn){
-    document.querySelectorAll('.say.is-speaking').forEach(b => b.classList.remove('is-speaking'));
+    document.querySelectorAll('.is-speaking').forEach(b => b.classList.remove('is-speaking'));
     if (btn && btn.isConnected) btn.classList.add('is-speaking');
   }
 };
@@ -10576,6 +10577,7 @@ function bannerHtml(){ return ''; }
 function refreshVoiceUI(){
   const box = $('#voice-box'); if (box) box.innerHTML = voiceBoxHtml();
   const ban = $('#voice-banner'); if (ban) ban.innerHTML = bannerHtml();
+  try { const box = $('#c-voices'), sec = $('#c-vsec'); if (box && sec && box.dataset.n !== String(chatVoices().length)) sec.innerHTML = '<h2>Giọng của Christine</h2>' + chatVoiceListHtml(); } catch (e) {}
 }
 let toastT;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400); }
@@ -11979,12 +11981,7 @@ function chatSetHtml(){
           '<button class="c-btn pri" data-action="c-key-save"' + (cv.keyBusy ? ' disabled' : '') + '>' + (cv.keyBusy ? 'Đang kiểm tra…' : 'Lưu khóa') + '</button>') +
       (cv.keyMsg ? '<p role="status">' + esc(cv.keyMsg) + '</p>' : '') +
       '<p>Khóa chỉ lưu trong máy bạn và tài khoản của bạn. Gói miễn phí của Google có giới hạn số tin mỗi ngày, đủ để trò chuyện hằng ngày.</p></section>' +
-    '<section class="c-card"><h2>Giọng của Christine</h2>' + (gk
-      ? '<p>Bấm <b>Nghe thử</b> để nghe Christine nói một câu, rồi bấm <b>Chọn</b> giọng bạn thích. Giọng này dùng cho mọi tin, trên mọi máy.</p><div class="c-voices">' +
-        VOICES.map(v => { const on = ChVoice.voice() === v[0]; return '<div class="c-vrow' + (on ? ' on' : '') + '"><span class="vn"><b>' + v[0] + (on ? ' ✓' : '') + '</b><small>' + v[1] + '</small></span>' +
-          '<button class="c-vbtn" data-action="c-vtry" data-v="' + v[0] + '">' + SPK_S + 'Nghe thử</button>' +
-          (on ? '' : '<button class="c-vbtn pri" data-action="c-vset" data-v="' + v[0] + '">Chọn</button>') + '</div>'; }).join('') + '</div>'
-      : '<p>Dán khóa Gemini ở trên để nghe thử và chọn giọng cho Christine.</p>') + '</section>' +
+    '<section class="c-card" id="c-vsec"><h2>Giọng của Christine</h2>' + chatVoiceListHtml() + '</section>' +
     '<section class="c-card"><h2>Riêng tư</h2><p>Cuộc trò chuyện và ảnh chỉ lưu trên máy này và trong tài khoản của bạn. Người khác mở app không xem được.</p>' +
       '<button class="c-btn danger" data-action="c-clear">Xóa cuộc trò chuyện</button></section>' +
   '</div></div>';
@@ -12393,13 +12390,7 @@ const ChVoice = {
   ck: (text, voice) => voice + '|' + text,
   keep(k, p){ this.cache.set(k, p); if (this.cache.size > 20) this.cache.delete(this.cache.keys().next().value); },
   clean: s => s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim(),
-  unlock(){
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-    try {
-      if (!this.ctx){ const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
-      if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
-    } catch (e) {}
-  },
+  unlock(){ /* phone voices need no preparation */ },
   claudeTts(){
     if (!this.ttsP){ const c = window.claude; this.ttsP = c && typeof c.use === 'function' ? Promise.resolve(c.use('tts')).catch(() => null) : Promise.resolve(null); }
     return this.ttsP;
@@ -12558,54 +12549,56 @@ const ChVoice = {
     const buf = this.ctx.createBuffer(1, n, rate); buf.getChannelData(0).set(x.subarray(0, n));
     return buf;
   },
-  prefetch(text){
-    /* start making the clip while the learner is still choosing Nghe/Dịch; skipped if the learner already has it or picks Dịch */
-    clearTimeout(this.pfT);
-    this.pfT = setTimeout(() => { if (document.querySelector('#picker')) this.warm(text, true); }, 900);
-  },
+  prefetch(){ /* phone voices play at once: nothing to prepare */ },
   stop(){
     this.tok++;
-    try { if (this.src) this.src.stop(); } catch (e) {}
-    try { if (Speech.ok) speechSynthesis.cancel(); } catch (e) {}
-    this.src = null; if (this.el){ this.el.classList.remove('speaking'); this.el = null; }
-    this.claudeTts().then(t => { if (t) try { t.stop(); } catch (e) {} });
+    try { if (Speech.ok && (speechSynthesis.speaking || speechSynthesis.pending)){ speechSynthesis.cancel(); Speech.cancelAt = Date.now(); } } catch (e) {}
+    Speech.mark(null);
   },
-  async say(text, bw, voice){
-    this.unlock(); this.stop();
-    const tok = this.tok;
+  say(text, bw){
     text = this.clean(text); if (!text) return;
-    this.el = bw || null; if (bw) bw.classList.add('speaking');
-    const done = () => { if (bw) bw.classList.remove('speaking'); if (this.el === bw) this.el = null; };
-    let res = null;
-    if (chat.prefs.gk){
-      res = await this.clip(text, voice || this.voice());
-      if (tok !== this.tok){ done(); return; }
-      if (res.buf && this.ctx){
-        const s = this.ctx.createBufferSource(); s.buffer = res.buf; s.connect(this.ctx.destination);
-        s.onended = () => { if (this.src === s) this.src = null; done(); };
-        this.src = s; s.start(); return;
-      }
-    }
-    /* inside Claude, where Google may be out of reach: Claude's young voice */
-    if (!res || res.err === 'net'){
-      const t = await this.claudeTts();
-      if (tok !== this.tok){ done(); return; }
-      if (t){ try { await t.speak(text, {voice: 'airy', language: 'de', rate: 0.92}); done(); return; } catch (e) { if (tok !== this.tok || (e && e.code === 'viewer_stopped')){ done(); return; } } }
-    }
-    done();
-    if (tok !== this.tok) return;
-    /* never switch to the old robot voice once Christine has her own voice */
-    /* Google's free voice is used up (or unreachable): the phone's own voice, which has no limit, reads it instead */
-    if (res && (res.err === 'day' || res.err === 'rate')){ toast(res.err === 'day' ? 'Giọng Google hết lượt hôm nay, tạm dùng giọng của điện thoại.' : 'Giọng Google đang nghỉ một chút, tạm dùng giọng của điện thoại.'); }
-    chatVoiceSay(text, null);   /* no Gemini key and no Claude voice: the phone's voice is the only one */
+    chatVoiceSay(text, bw || null);
   }
 };
-function chatVoiceSay(text, btn){
-  const fem = Speech.voices.find(v => /(Anna|Helena|Petra|Katja|Seraphina|Amala|Marlene|Vicki|Hedda|Katharina|Female|weiblich)/i.test(v.name || ''));
+/* Christine speaks with a German voice that lives on this phone: free, no limit, plays at once, works offline.
+   The choice is kept per device (each phone or computer has its own voices). */
+const LS_CV = 'wortkasten:cv';
+const FEM_RE = /(Anna|Helena|Petra|Katja|Seraphina|Amala|Marlene|Vicki|Hedda|Katharina|Louisa|Elke|Gisela|Ingrid|Klara|Maja|Tanja|Female|weiblich|Frau)/i;
+function chatVoices(){
+  const fem = v => FEM_RE.test(v.name || '') ? 1 : 0;
+  return Speech.voices.slice().sort((x, y) => (fem(y) - fem(x)) || (vScore(y) - vScore(x)) || String(x.name).localeCompare(String(y.name)));
+}
+function chatVoice(){
+  const list = chatVoices(); let saved = ''; try { saved = localStorage.getItem(LS_CV) || ''; } catch (e) {}
+  const v = list.find(x => x.voiceURI === saved);
+  if (v){ const n = voiceLabel(v).name, better = list.find(x => x !== v && voiceLabel(x).name === n && vQuality(x) > vQuality(v)); return better || v; }
+  return list.find(x => FEM_RE.test(x.name || '')) || list[0] || null;
+}
+function voiceLabel(v){
+  const q = vQuality(v), name = String(v.name || '').replace(/\s*\((Enhanced|Premium|Nâng cao|Cao cấp)\)/ig, '').replace(/^Microsoft\s+/i, '').replace(/\s+Online.*$/i, '').replace(/\s*-\s*German.*$/i, '');
+  return {name, tag: q === 3 ? 'Cao cấp' : q === 2 ? 'Tự nhiên' : (FEM_RE.test(v.name || '') ? 'Giọng nữ' : 'Cơ bản')};
+}
+function chatVoiceListHtml(){
+  if (!Speech.ok) return '<p>Trình duyệt này chưa có giọng đọc. Hãy mở app bằng Safari (iPhone) hoặc Chrome/Edge (máy tính).</p>';
+  const list = chatVoices(), cur = chatVoice();
+  if (!list.length) return '<div id="c-voices" data-n="0"></div><p>Đang tìm giọng tiếng Đức trên máy này…</p>';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return '<p>Đây là các giọng tiếng Đức có sẵn trên máy này: miễn phí, không giới hạn, bấm là nghe ngay. Bấm <b>Nghe thử</b>, thích giọng nào thì bấm <b>Chọn</b>.</p>' +
+    '<div class="c-voices" id="c-voices" data-n="' + list.length + '">' + list.map((v, i) => {
+      const on = cur && v.voiceURI === cur.voiceURI, l = voiceLabel(v);
+      return '<div class="c-vrow' + (on ? ' on' : '') + '"><span class="vn"><b>' + esc(l.name) + (on ? ' ✓' : '') + '</b><small>' + l.tag + '</small></span>' +
+        '<button class="c-vbtn" data-action="c-vtry" data-u="' + esc(v.voiceURI) + '">' + SPK_S + 'Nghe thử</button>' +
+        (on ? '' : '<button class="c-vbtn pri" data-action="c-vset" data-u="' + esc(v.voiceURI) + '">Chọn</button>') + '</div>';
+    }).join('') + '</div>' +
+    (ios ? '<p><b>Muốn giọng hay hơn?</b> iPhone có giọng nữ tiếng Đức chất lượng cao, tải miễn phí: mở <b>Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Đức</b>, tải <b>Petra (Cao cấp)</b>, <b>Anna (Nâng cao)</b> hoặc <b>Helena (Nâng cao)</b>. Tải xong, đóng hẳn app rồi mở lại, giọng mới sẽ hiện ở danh sách này.</p>'
+         : '<p><b>Muốn giọng hay hơn?</b> Trên máy tính, mở app bằng Microsoft Edge để có các giọng tự nhiên như Katja, Amala, Seraphina.</p>');
+}
+function chatVoiceSay(text, btn, voice){
+  const v = voice || chatVoice();
   const old = Speech.voice;
-  if (fem) Speech.voice = fem;
-  const r0 = state.settings.rate; state.settings.rate = (r0 || 1) * 0.9;
-  Speech.say(text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ''), btn);
+  if (v) Speech.voice = v;
+  const r0 = state.settings.rate; state.settings.rate = (r0 || 1) * 0.92;
+  Speech.say(String(text || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ''), btn);
   state.settings.rate = r0;
   Speech.voice = old;
 }
@@ -12622,14 +12615,12 @@ function chatAction(a, el){
     case 'c-av-reset': setPrefs({avC: ''}); renderChat(); return true;
     case 'c-color': setPrefs({color: el.dataset.v}); renderChat(); return true;
     case 'c-key-save': saveKey(); return true;
-    case 'c-vtry': ChVoice.unlock(); ChVoice.say(VOICE_SAMPLE, el, el.dataset.v); return true;
-    case 'c-vset':
-      if (VOICES.some(v => v[0] === el.dataset.v)){
-        setPrefs({tv: el.dataset.v, vAt: Date.now()}); renderChat();
-        toast('Đã chọn giọng ' + el.dataset.v + ' cho Christine.');
-        ChVoice.gen++; ChVoice.q.length = 0;
-      }
+    case 'c-vtry': { const v = chatVoices().find(x => x.voiceURI === el.dataset.u); if (v) chatVoiceSay(VOICE_SAMPLE, el, v); return true; }
+    case 'c-vset': {
+      const v = chatVoices().find(x => x.voiceURI === el.dataset.u);
+      if (v){ try { localStorage.setItem(LS_CV, v.voiceURI); } catch (e) {} renderChat(); toast('Đã chọn giọng ' + voiceLabel(v).name + ' cho Christine.'); }
       return true;
+    }
     case 'c-key-del': if (confirm('Xóa khóa Gemini khỏi app?')){ setPrefs({gk: ''}); cv.keyMsg = ''; renderChat(); } return true;
     case 'c-clear':
       if (confirm('Xóa toàn bộ cuộc trò chuyện với Christine trên mọi máy? Không khôi phục được.')){
