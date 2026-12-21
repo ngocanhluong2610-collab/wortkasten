@@ -1,9 +1,9 @@
 /* Wortkasten offline cache. VERSION changes with every new upload; FILES lists every file with the start of its SHA-256.
    A file is taken from the previous offline copy when its hash is unchanged, otherwise downloaded past every cache and
    checked; if any file does not match yet (upload still running), installing fails and is tried again on the next start. */
-const VERSION = 'wk-5e38f81415f6';
+const VERSION = 'wk-7504b0d2d62b';
 const FILES = [
-  ['./', '2d87c7ca54bbf7a5'],
+  ['./', '8db1c4a66b1628b2'],
   ['manifest.webmanifest', '249ecd4ae1c49c18'],
   ['icons/icon-180.png', 'c1c1aa03b1a52ef6'],
   ['icons/icon-192.png', 'efd4a47509d59f6f'],
@@ -74,7 +74,24 @@ const MEDIA = new Map([
   ['audio/b6l13.json?v=5', '5bae0b2986fc6a54'],
   ['audio/b6l14.json?v=5', 'cf534364702c61d1'],
   ['audio/b6l8.json?v=5', '14f0935c25463cdc'],
-  ['audio/b6l9.json?v=5', '3086f920ee83314a']
+  ['audio/b6l9.json?v=5', '3086f920ee83314a'],
+  ['tts/LICENSES.txt', 'a05c40de5f192b6c'],
+  ['tts/ort.wasm.min.js', 'b8a78c408c40da65'],
+  ['tts/ort-wasm-core.js', '30ed0b5cd1182ede'],
+  ['tts/ort-wasm-simd-threaded.wasm.1', 'c384617c81784e10'],
+  ['tts/ort-wasm-simd-threaded.wasm.2', 'dcb88fdfae350637'],
+  ['tts/piper_phonemize.data.1', 'f02e439cf565fa58'],
+  ['tts/piper_phonemize.data.2', '8a6391a7d79a74c1'],
+  ['tts/piper_phonemize.js', 'fef0c2fc442d24fd'],
+  ['tts/piper_phonemize.wasm', 'b777cd107a91d2bc'],
+  ['tts/ramona.json', '64906ab7a050ac68'],
+  ['tts/ramona.onnx.1', 'a5fa835a80b3ff98'],
+  ['tts/ramona.onnx.2', '865fb73eb3c94f11'],
+  ['tts/ramona.onnx.3', 'c5bce9631b7bd6e7'],
+  ['tts/ramona.onnx.4', 'ea528e2f34c73d92'],
+  ['tts/ramona.onnx.5', '5fb53e740bfd6b57'],
+  ['tts/ramona.onnx.6', '8ac6fbdf8bae7736'],
+  ['tts/ramona.onnx.7', 'a12a6871071a1c31']
 ]);
 const MEDIA_CACHE = 'wkx-media';
 async function media(path){

@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-5e38f81415f6">
+<meta name="wk-version" content="wk-7504b0d2d62b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Há»c tá»« vá»±ng tiáº¿ng Äá»©c A1, A2, B1: tháº» láº­t, Ä‘áº·t cÃ¢u, phÃ¡t Ã¢m tiáº¿ng Äá»©c. DÃ¹ng Ä‘Æ°á»£c cáº£ khi khÃ´ng cÃ³ máº¡ng.">
@@ -10535,6 +10535,21 @@ const Rec = {
     const p = a.play();
     if (p && p.catch) p.catch(() => { if (token === this.token) Speech.mark(null); });
   },
+  /* a finished clip made on this device (Christine's voice): plays at its own speed and pitch */
+  playUrl(url, btn){
+    if (Speech.ok) try { speechSynthesis.cancel(); } catch (e) {}
+    this.stop();
+    const token = this.token, a = this.audio();
+    if (this.ownUrl){ try { URL.revokeObjectURL(this.ownUrl); } catch (e) {} }
+    this.ownUrl = url;
+    a.onended = a.onerror = () => { if (token === this.token) Speech.mark(null); };
+    try { a.defaultPlaybackRate = 1; a.preservesPitch = true; a.webkitPreservesPitch = true; } catch (e) {}
+    a.onplaying = () => { if (a.playbackRate !== 1) a.playbackRate = 1; };
+    a.src = url; a.playbackRate = 1;
+    Speech.mark(btn);
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { if (token === this.token){ Speech.mark(null); toast('Chạm Nghe lần nữa để phát.'); } });
+  },
   play(w, btn){ this.withBundle(w.L, btn, () => this.playKey(w.L, w.id, btn, w.say)); },
   /* any German sentence shown in the app: find its clip, load the lesson's audio if needed */
   sayText(text, btn){
@@ -10543,7 +10558,7 @@ const Rec = {
     this.withBundle(hit.L, btn, () => this.playKey(hit.L, hit.k, btn, text));
   }
 };
-function stopAudio(){ Rec.stop(); if (Speech.ok) try { speechSynthesis.cancel(); } catch (e) {} Speech.mark(null); }
+function stopAudio(){ Piper.tok++; Rec.stop(); if (Speech.ok) try { speechSynthesis.cancel(); } catch (e) {} Speech.mark(null); }
 function say(text, btn){ Rec.sayText(text, btn); }
 function recNote(w){
   if (!(w.L in Rec.bundles)) return Rec.failed[w.L] ? '<span class="rec-note">Chưa tải được giọng đọc, chạm Nghe để thử lại</span>' : '<span class="rec-note">Đang tải giọng đọc…</span>';
@@ -10577,7 +10592,6 @@ function bannerHtml(){ return ''; }
 function refreshVoiceUI(){
   const box = $('#voice-box'); if (box) box.innerHTML = voiceBoxHtml();
   const ban = $('#voice-banner'); if (ban) ban.innerHTML = bannerHtml();
-  try { const box = $('#c-voices'), sec = $('#c-vsec'); if (box && sec && box.dataset.n !== String(chatVoices().length)) sec.innerHTML = '<h2>Giọng của Christine</h2>' + chatVoiceListHtml(); } catch (e) {}
 }
 let toastT;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400); }
@@ -11799,7 +11813,7 @@ const CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width
 const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>';
 const SPK_S = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
 /* young female Google voices the learner can try and pick (name, how it sounds) */
-const VOICES = [['Leda', 'Trẻ trung'], ['Aoede', 'Nhẹ nhàng, thoải mái'], ['Zephyr', 'Trong trẻo'], ['Autonoe', 'Tươi sáng'], ['Laomedeia', 'Vui tươi'], ['Achernar', 'Mềm mại'], ['Despina', 'Êm dịu'], ['Sulafat', 'Ấm áp']];
+const VOICES = [['Leda', 'Trẻ trung']];   /* Christine's only Google voice (the learner's choice) */
 function freshChat(){ return {v:1, updatedAt:0, clearedAt:0, msgs:[], prefs:{color:'pink', avMe:'', avC:'', gk:'', lvl:'', tv:'', vid:'', vAt:0, pAt:0}}; }
 /* Christine's voice id changes only through here, with its own time, so other settings can never wipe it */
 function setVid(id){ chat.prefs.vid = id; chat.prefs.vAt = Date.now(); saveChat(); }
@@ -12339,7 +12353,6 @@ function openLvlMenu(btn){
 /* Christine's voice: one young Google voice the learner picks (synced to every device); every message is made ready in the background and kept on this device, so Nghe plays at once */
 const TTS_MODEL = 'gemini-3.8-flash-tts', TTS_BASE = 'https://generativelanguage.googleapis.com/v1beta/';
 const TTS_STYLE = 'young, sweet, gentle and warm; natural everyday German like chatting with a close friend; the feeling follows the meaning of the sentence';
-const VOICE_SAMPLE = 'Hallo! Ich bin Christine. Schön, dass du da bist. Wie war dein Tag heute?';
 /* small on-device store for finished clips (16-bit sound), newest 80 kept; never waits more than 1.5 s */
 const ClipDb = {
   dbP: null,
@@ -12380,20 +12393,17 @@ const ClipDb = {
     } catch (e) {}
   }
 };
-/* background voice work has its own small daily budget, so taps on Nghe always keep quota */
-const BG_MAX = 40;
-function bgLeft(){ const d = new Date().toDateString(), b = lsGet('wortkasten:tb', null); return !b || b.d !== d ? BG_MAX : BG_MAX - b.n; }
-function bgUse(){ const d = new Date().toDateString(), b = lsGet('wortkasten:tb', null); lsSet('wortkasten:tb', {d, n: (b && b.d === d ? b.n : 0) + 1}); }
 const ChVoice = {
   ctx: null, src: null, cache: new Map(), ttsP: null, el: null, tok: 0, q: [], qRun: false, pauseTill: 0, tries: {}, gen: 0,
-  voice: () => VOICES.some(v => v[0] === chat.prefs.tv) ? chat.prefs.tv : VOICES[0][0],
+  voice: () => 'Leda',
   ck: (text, voice) => voice + '|' + text,
   keep(k, p){ this.cache.set(k, p); if (this.cache.size > 20) this.cache.delete(this.cache.keys().next().value); },
   clean: s => s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim(),
-  unlock(){ /* phone voices need no preparation */ },
-  claudeTts(){
-    if (!this.ttsP){ const c = window.claude; this.ttsP = c && typeof c.use === 'function' ? Promise.resolve(c.use('tts')).catch(() => null) : Promise.resolve(null); }
-    return this.ttsP;
+  /* clips are only decoded here, never played through Web Audio, so a plain sound buffer is enough */
+  unlock(){
+    if (this.ctx) return;
+    try { this.ctx = {createBuffer: (c, n, r) => new AudioBuffer({numberOfChannels: c, length: n, sampleRate: r})}; this.ctx.createBuffer(1, 1, 24000); }
+    catch (e) { try { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = AC ? new AC() : null; } catch (e2) { this.ctx = null; } }
   },
   async post(path, body, key){
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000);
@@ -12431,7 +12441,8 @@ const ChVoice = {
         response_format: {type: 'audio'}, generation_config: {speech_config: [{voice}]}}, key);
       if (!r) return {err: 'net'};
       if (r.status === 429){ const e = await rateErr(r); if (e.err === 'rate' && attempt === 0 && !bg){ await sleep(2500); continue; } return e; }
-      if (r.status === 401 || r.status === 403) return {err: 'fail'};
+      if (r.status === 401 || r.status === 403) return {err: 'key'};
+      if (r.status === 400){ const tx = await r.clone().text().catch(() => ''); if (/API_KEY_INVALID|API key not valid/i.test(tx)) return {err: 'key'}; }
       if (!r.ok) break;
       const buf = this.toBuf(this.findAudio(await r.json().catch(() => ({}))));
       if (buf){ if (ep !== 'i') lsSet('wortkasten:tep', 'i'); return {buf}; }
@@ -12462,7 +12473,6 @@ const ChVoice = {
         } catch (e) {}
       }
       if (!chat.prefs.gk) return {err: 'fail'};
-      if (bg){ if (bgLeft() <= 0) return {err: 'budget'}; bgUse(); }
       const r = await this.gemini(text, voice, bg);
       if (r.buf){
         const f = r.buf.getChannelData(0), a = new Int16Array(f.length);
@@ -12474,39 +12484,6 @@ const ChVoice = {
     this.keep(k, p);
     p.then(r => { if (!r.buf && this.cache.get(k) === p) this.cache.delete(k); });
     return p;
-  },
-  /* make Christine's new messages ready one by one in the background, gently, so the free quota lasts */
-  warm(text, first){
-    text = this.clean(text || ''); if (!text || !chat.prefs.gk) return;
-    if (this.cache.has(this.ck(text, this.voice()))) return;
-    const i = this.q.indexOf(text); if (i >= 0) this.q.splice(i, 1);
-    if (first) this.q.unshift(text); else this.q.push(text);
-    if (this.q.length > 8) this.q.length = 8;
-    this.runQ();
-  },
-  warmRecent(){
-    const last = chat.msgs.filter(m => m.from === 'c' && m.text).slice(-2);
-    last.forEach(m => this.warm(m.text));
-  },
-  async runQ(){
-    if (this.qRun) return; this.qRun = true;
-    try {
-      while (this.q.length){
-        const wait = this.pauseTill - Date.now();
-        if (wait > 0){ await sleep(Math.min(wait, 15000)); continue; }
-        const gen = this.gen, text = this.q[0], r = await this.clip(text, this.voice(), true);
-        const j = this.q.indexOf(text); if (j >= 0) this.q.splice(j, 1);
-        if (gen !== this.gen) continue;
-        if (r.err === 'rate'){
-          const n = this.tries[text] = (this.tries[text] || 0) + 1;
-          this.pauseTill = Date.now() + 60000 * n;
-          if (n < 2) this.q.push(text);
-        }
-        else if (r.err === 'net' || r.err === 'day' || r.err === 'budget'){ this.q.length = 0; }
-        else if (!r.buf) {}
-        else if (this.q.length) await sleep(4000);
-      }
-    } finally { this.qRun = false; }
   },
   /* raw 16-bit sound (or a WAV file) from Google -> a clean clip without the noise burst at the end */
   decode(parts){
@@ -12549,60 +12526,188 @@ const ChVoice = {
     const buf = this.ctx.createBuffer(1, n, rate); buf.getChannelData(0).set(x.subarray(0, n));
     return buf;
   },
-  prefetch(){ /* phone voices play at once: nothing to prepare */ },
   stop(){
-    this.tok++;
+    this.tok++; Piper.tok++; Rec.stop();
     try { if (Speech.ok && (speechSynthesis.speaking || speechSynthesis.pending)){ speechSynthesis.cancel(); Speech.cancelAt = Date.now(); } } catch (e) {}
     Speech.mark(null);
   },
+  /* Nghe: Leda (Google, the learner's chosen voice). When Leda has no turns left today, there is no key, or Google
+     cannot be reached, Christine's backup voice (giọng 6, made on this device, no limit) reads it instead. */
+  told: {},
   say(text, bw){
     text = this.clean(text); if (!text) return;
-    chatVoiceSay(text, bw || null);
+    bw = bw || null;
+    /* the copy inside Claude can reach neither Google nor the backup voice pack: both live only in the app on GitHub */
+    if (location.hostname !== new URL(APP_URL).hostname && location.hostname !== 'localhost'){ toast('Nghe giọng Christine có trong bản app riêng (GitHub), không có trong bản Claude.'); return; }
+    Rec.unlock(); Rec.stop(); if (Speech.ok) try { speechSynthesis.cancel(); } catch (e) {}
+    this.unlock();
+    const t = ++Piper.tok; Speech.mark(bw); if (bw) bw.classList.add('is-loading');
+    Piper.busy = Piper.busy.then(async () => {
+      if (t !== Piper.tok) return;
+      let r = {err: chat.prefs.gk ? 'fail' : 'nokey'};
+      if (chat.prefs.gk) r = await this.clip(text, this.voice(), false);
+      if (t !== Piper.tok){ if (bw) bw.classList.remove('is-loading'); return; }
+      if (r.buf){
+        if (bw) bw.classList.remove('is-loading');
+        const f = r.buf.getChannelData(0), a = new Int16Array(f.length);
+        for (let i = 0; i < f.length; i++) a[i] = Math.max(-32768, Math.min(32767, Math.round(f[i] * 32768)));
+        Rec.playUrl(Piper.wav(a, r.buf.sampleRate), bw);
+        return;
+      }
+      /* say once per session why the backup voice is speaking */
+      const why = r.err === 'day' ? 'Leda đã hết lượt miễn phí hôm nay, Christine dùng giọng dự phòng.'
+        : r.err === 'nokey' ? '' : r.err === 'key' ? 'Khóa Gemini không dùng được cho giọng Leda, Christine dùng giọng dự phòng.' : r.err === 'rate' ? 'Leda đang bận, Christine dùng giọng dự phòng cho tin này.'
+        : 'Không kết nối được Leda, Christine dùng giọng dự phòng.';
+      if (why && !this.told[r.err]){ this.told[r.err] = 1; toast(why); }
+      let url = '';
+      try { url = Piper.wav(await Piper.clip(text)); }
+      catch (e){ if (t === Piper.tok){ Speech.mark(null); toast(navigator.onLine === false && !Piper.sess ? 'Cần mạng để tải giọng dự phòng lần đầu. Hãy thử lại khi có mạng.' : 'Chưa phát được giọng Christine. Hãy chạm Nghe lại.'); } }
+      if (bw) bw.classList.remove('is-loading');
+      if (!url || t !== Piper.tok) return;
+      Rec.playUrl(url, bw);
+    }).catch(() => { if (bw) bw.classList.remove('is-loading'); if (t === Piper.tok) Speech.mark(null); });
   }
 };
-/* Christine speaks with a German voice that lives on this phone: free, no limit, plays at once, works offline.
-   The choice is kept per device (each phone or computer has its own voices). */
-const LS_CV = 'wortkasten:cv';
-const CHAT_VOICE_ON = false;   /* turned back on when the learner's chosen voice is built in */
-const FEM_RE = /(Anna|Helena|Petra|Katja|Seraphina|Amala|Marlene|Vicki|Hedda|Katharina|Louisa|Elke|Gisela|Ingrid|Klara|Maja|Tanja|Female|weiblich|Frau)/i;
-function chatVoices(){
-  const fem = v => FEM_RE.test(v.name || '') ? 1 : 0;
-  return Speech.voices.slice().sort((x, y) => (fem(y) - fem(x)) || (vScore(y) - vScore(x)) || String(x.name).localeCompare(String(y.name)));
-}
-function chatVoice(){
-  const list = chatVoices(); let saved = ''; try { saved = localStorage.getItem(LS_CV) || ''; } catch (e) {}
-  const v = list.find(x => x.voiceURI === saved);
-  if (v){ const n = voiceLabel(v).name, better = list.find(x => x !== v && voiceLabel(x).name === n && vQuality(x) > vQuality(v)); return better || v; }
-  return list.find(x => FEM_RE.test(x.name || '')) || list[0] || null;
-}
-function voiceLabel(v){
-  const q = vQuality(v), name = String(v.name || '').replace(/\s*\((Enhanced|Premium|Nâng cao|Cao cấp)\)/ig, '').replace(/^Microsoft\s+/i, '').replace(/\s+Online.*$/i, '').replace(/\s*-\s*German.*$/i, '');
-  return {name, tag: q === 3 ? 'Cao cấp' : q === 2 ? 'Tự nhiên' : (FEM_RE.test(v.name || '') ? 'Giọng nữ' : 'Cơ bản')};
-}
-function chatVoiceListHtml(){
-  if (!Speech.ok) return '<p>Trình duyệt này chưa có giọng đọc. Hãy mở app bằng Safari (iPhone) hoặc Chrome/Edge (máy tính).</p>';
-  const list = chatVoices(), cur = chatVoice();
-  if (!list.length) return '<div id="c-voices" data-n="0"></div><p>Đang tìm giọng tiếng Đức trên máy này…</p>';
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  return '<p>Đây là các giọng tiếng Đức có sẵn trên máy này: miễn phí, không giới hạn, bấm là nghe ngay. Bấm <b>Nghe thử</b>, thích giọng nào thì bấm <b>Chọn</b>.</p>' +
-    '<div class="c-voices" id="c-voices" data-n="' + list.length + '">' + list.map((v, i) => {
-      const on = cur && v.voiceURI === cur.voiceURI, l = voiceLabel(v);
-      return '<div class="c-vrow' + (on ? ' on' : '') + '"><span class="vn"><b>' + esc(l.name) + (on ? ' ✓' : '') + '</b><small>' + l.tag + '</small></span>' +
-        '<button class="c-vbtn" data-action="c-vtry" data-u="' + esc(v.voiceURI) + '">' + SPK_S + 'Nghe thử</button>' +
-        (on ? '' : '<button class="c-vbtn pri" data-action="c-vset" data-u="' + esc(v.voiceURI) + '">Chọn</button>') + '</div>';
-    }).join('') + '</div>' +
-    (ios ? '<p><b>Muốn giọng hay hơn?</b> iPhone có giọng nữ tiếng Đức chất lượng cao, tải miễn phí: mở <b>Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Đức</b>, tải <b>Petra (Cao cấp)</b>, <b>Anna (Nâng cao)</b> hoặc <b>Helena (Nâng cao)</b>. Tải xong, đóng hẳn app rồi mở lại, giọng mới sẽ hiện ở danh sách này.</p>'
-         : '<p><b>Muốn giọng hay hơn?</b> Trên máy tính, mở app bằng Microsoft Edge để có các giọng tự nhiên như Katja, Amala, Seraphina.</p>');
-}
-function chatVoiceSay(text, btn, voice){
-  const v = voice || chatVoice();
-  const old = Speech.voice;
-  if (v) Speech.voice = v;
-  const r0 = state.settings.rate; state.settings.rate = (r0 || 1) * 0.92;
-  Speech.say(String(text || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ''), btn);
-  state.settings.rate = r0;
-  Speech.voice = old;
-}
+/* Christine's own voice: Piper "ramona" (German female), made on this device. Free, no limit, works offline once the
+   voice pack (about 97 MB: tts/ folder) is saved, which happens the first time the learner taps Nghe.
+   Same voice and pitch as the sample the learner approved (played 10% higher); whole sentences, length 1.4, noise 0.333 / 0.6, the steadiest setting in a Whisper test (10 of 12 sentences exact). */
+const Piper = {
+  BASE: 'tts/', LS: 1.4, NOISE: 0.333, NOISE_W: 0.6, PLAY_RATE: 17600,
+  loadP: null, cfg: null, sess: null, pUrls: null, busy: Promise.resolve(), tok: 0,
+  /* a file of the voice pack; the model comes in parts (web hosts limit file size).
+     Saved in the page's own cache when no app cache (offline app) does it already. */
+  async file(name, onBytes){
+    const url = this.BASE + name;
+    let c = null;
+    try { if (!(navigator.serviceWorker && navigator.serviceWorker.controller) && window.caches) c = await caches.open('wk-tts-1'); } catch (e) { c = null; }
+    if (c){ try { const hit = await c.match(url); if (hit){ const b = await hit.arrayBuffer(); onBytes(b.byteLength); return b; } } catch (e) {} }
+    const r = await fetch(url); if (!r.ok) throw new Error('http ' + r.status);
+    let b;
+    if (r.body && r.body.getReader){
+      const rd = r.body.getReader(), chunks = []; let n = 0;
+      for (;;){ const {done, value} = await rd.read(); if (done) break; chunks.push(value); n += value.length; onBytes(value.length); }
+      const u = new Uint8Array(n); let o = 0; chunks.forEach(ch => { u.set(ch, o); o += ch.length; }); b = u.buffer;
+    } else { b = await r.arrayBuffer(); onBytes(b.byteLength); }
+    if (c){ try { await c.put(url, new Response(b.slice(0))); } catch (e) {} }
+    return b;
+  },
+  async joined(name, n, onBytes){
+    const parts = [];
+    for (let i = 1; i <= n; i++) parts.push(await this.file(name + '.' + i, onBytes));
+    const u = new Uint8Array(parts.reduce((s, b) => s + b.byteLength, 0)); let o = 0;
+    parts.forEach(b => { u.set(new Uint8Array(b), o); o += b.byteLength; });
+    parts.length = 0;
+    return u.buffer;
+  },
+  script(src){
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('script')); document.head.appendChild(s); });
+  },
+  load(){
+    if (this.loadP) return this.loadP;
+    this.loadP = (async () => {
+      const total = 63104526 + 18077249 + 635212 + 14848852; let got = 0, shown = 0;
+      const onBytes = n => { got += n; const pc = Math.min(99, Math.floor(got / total * 100)); if (pc >= shown + 10){ shown = pc - pc % 10; toast('Đang tải giọng dự phòng (một lần duy nhất)… ' + pc + '%'); } };
+      const cfgP = fetch(this.BASE + 'ramona.json').then(r => r.json());
+      if (!window.ort) await this.script(this.BASE + 'ort.wasm.min.js');
+      if (!window.createPiperPhonemize) await this.script(this.BASE + 'piper_phonemize.js');
+      /* the engine's helper is served as a plain .js file, so every host gives it the right type */
+      ort.env.wasm.wasmPaths = {mjs: new URL(this.BASE + 'ort-wasm-core.js', location.href).href};
+      /* big files come in parts under 10 MB (the most the app's web host takes in one upload) and are joined here */
+      ort.env.wasm.wasmBinary = await this.joined('ort-wasm-simd-threaded.wasm', 2, onBytes);
+      ort.env.wasm.numThreads = 1;
+      /* the German pronunciation rules (espeak-ng, as Piper uses them), kept in memory as local files */
+      const pData = await this.joined('piper_phonemize.data', 2, onBytes), pWasm = await this.file('piper_phonemize.wasm', onBytes);
+      this.pUrls = {data: URL.createObjectURL(new Blob([pData])), wasm: URL.createObjectURL(new Blob([pWasm], {type: 'application/wasm'}))};
+      const model = new Uint8Array(await this.joined('ramona.onnx', 7, onBytes));
+
+      this.cfg = await cfgP;
+      this.sess = await ort.InferenceSession.create(model, {executionProviders: ['wasm']});
+      return true;
+    })();
+    this.loadP.catch(() => { this.loadP = null; });
+    return this.loadP;
+  },
+  /* sentences -> the voice's sound codes, made by Piper's own German rules. One small rules engine per message
+     (not per sentence) keeps memory low on phones. */
+  ids(sentences){
+    return new Promise((res, rej) => {
+      const all = [];
+      createPiperPhonemize({
+        /* the rules give sound symbols; this voice has its own (older, smaller) list of codes for them, and writes ç as one symbol */
+        print: d => { try { const j = JSON.parse(d); if (j.phonemes){ const m = this.cfg.phoneme_id_map, pad = m['_'][0], ids = [m['^'][0], pad]; for (const ch of Array.from(j.phonemes.join('').normalize('NFC'))){ if (m[ch]) ids.push(m[ch][0], pad); } ids.push(m['$'][0]); all.push(ids); } } catch (e) {} },
+        printErr: () => {},
+        locateFile: u => u.endsWith('.wasm') ? this.pUrls.wasm : u.endsWith('.data') ? this.pUrls.data : u
+      }).then(m => {
+        try { m.callMain(['-l', (this.cfg.espeak && this.cfg.espeak.voice) || 'de', '--input', JSON.stringify(sentences.map(text => ({text}))), '--espeak_data', '/espeak-ng-data']); }
+        catch (e) { rej(e); return; }
+        if (all.length) res(all); else rej(new Error('no phonemes'));
+      }, rej);
+    });
+  },
+  async sentence(ids){
+    const feeds = {
+      input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+      input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
+      scales: new ort.Tensor('float32', Float32Array.from([this.NOISE, this.LS, this.NOISE_W]), [3])
+    };
+    const r = await this.sess.run(feeds);
+    return (r.output || r[Object.keys(r)[0]]).data;
+  },
+  /* trim, short pauses between sentences, presence lift, even loudness: the same polish as the approved sample */
+  polish(chunks){
+    const SR = 16000, gap = Math.round(SR * 0.42), parts = [];
+    chunks.forEach(x => {
+      let pk = 0; for (let i = 0; i < x.length; i++) pk = Math.max(pk, Math.abs(x[i]));
+      const th = pk * 0.00316; let a = 0, b = x.length - 1;
+      while (a < b && Math.abs(x[a]) < th) a++; while (b > a && Math.abs(x[b]) < th) b--;
+      a = Math.max(0, a - SR / 50); b = Math.min(x.length, b + 1 + Math.round(SR * 0.04));
+      const y = Float32Array.from(x.subarray(a, b)), fo = Math.min(y.length >> 1, SR / 10), fi = Math.min(y.length >> 2, SR / 100);
+      for (let i = 0; i < fi; i++) y[i] *= i / fi;
+      for (let i = 0; i < fo; i++){ const k = i / fo; y[y.length - 1 - i] *= k * k; }
+      parts.push(y);
+    });
+    const lead = Math.round(SR * 0.12), tail = Math.round(SR * 0.45);
+    const n = lead + tail + parts.reduce((s, p) => s + p.length, 0) + gap * Math.max(0, parts.length - 1);
+    const y = new Float32Array(n); let o = lead;
+    parts.forEach((p, i) => { y.set(p, o); o += p.length + (i < parts.length - 1 ? gap : 0); });
+    /* +4 dB around 2.8 kHz as heard (the clip plays 10% faster), so words sound clearer */
+    const f0 = 2800 / (this.PLAY_RATE / SR), A = Math.pow(10, 4 / 40), w0 = 2 * Math.PI * f0 / SR, al = Math.sin(w0) / 1.6, cs = Math.cos(w0);
+    const b0 = 1 + al * A, b1 = -2 * cs, b2 = 1 - al * A, a0 = 1 + al / A, a1 = -2 * cs, a2 = 1 - al / A;
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < n; i++){ const xi = y[i], yo = (b0 * xi + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = xi; y2 = y1; y1 = yo; y[i] = yo; }
+    const W = SR / 50; let e = 0, c = 0;
+    for (let s = 0; s + W <= n; s += W){ let q = 0; for (let i = 0; i < W; i++) q += y[s + i] * y[s + i]; if (Math.sqrt(q / W) > 0.01){ e += q; c += W; } }
+    let g = c ? Math.pow(10, -16.5 / 20) / Math.sqrt(e / c) : 1, pk = 0;
+    for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(y[i] * g));
+    if (pk > 0.89) g *= 0.89 / pk;
+    const pcm = new Int16Array(n);
+    for (let i = 0; i < n; i++) pcm[i] = Math.max(-32768, Math.min(32767, Math.round(y[i] * g * 32767)));
+    return pcm;
+  },
+  wav(pcm, rate){
+    const b = new Uint8Array(44 + pcm.length * 2), v = new DataView(b.buffer), R = rate || this.PLAY_RATE;
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, R, true); v.setUint32(28, R * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+    b.set(new Uint8Array(pcm.buffer), 44);
+    return URL.createObjectURL(new Blob([b], {type: 'audio/wav'}));
+  },
+  /* one finished clip per message, kept on this device so a second tap plays at once */
+  async clip(text){
+    const k = 'piper2|' + text, hit = await ClipDb.get(k);
+    if (hit && hit.pcm) return new Int16Array(hit.pcm);
+    await this.load();
+    const sents = text.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*["»“”']?\s*/g) || [text], chunks = [];
+    const list = sents.map(s => s.trim()).filter(s => /[\p{L}\p{N}]/u.test(s));
+    if (list.length) for (const ids of await this.ids(list)) chunks.push(await this.sentence(ids));
+    if (!chunks.length) throw new Error('empty');
+    const pcm = this.polish(chunks);
+    ClipDb.put(k, {rate: this.PLAY_RATE, pcm: pcm.buffer.slice(0), t: Date.now()});
+    return pcm;
+  }
+};
+if (location.hostname === 'localhost'){ window.__wkPiper = Piper; window.__wkCh = ChVoice; window.__wkRec = Rec; }   /* only for testing on the computer that builds the app */
+const CHAT_VOICE_ON = true;   /* Nghe on Christine's messages: Leda (Google), else her backup voice (Piper, see above) */
 function chatAction(a, el){
   switch (a){
     case 'c-exit': closePicker(); stopAudio(); ChVoice.stop(); setRoute(cv.from && cv.from !== 'chat' ? cv.from : 'vocab'); return true;
@@ -12616,12 +12721,6 @@ function chatAction(a, el){
     case 'c-av-reset': setPrefs({avC: ''}); renderChat(); return true;
     case 'c-color': setPrefs({color: el.dataset.v}); renderChat(); return true;
     case 'c-key-save': saveKey(); return true;
-    case 'c-vtry': { const v = chatVoices().find(x => x.voiceURI === el.dataset.u); if (v) chatVoiceSay(VOICE_SAMPLE, el, v); return true; }
-    case 'c-vset': {
-      const v = chatVoices().find(x => x.voiceURI === el.dataset.u);
-      if (v){ try { localStorage.setItem(LS_CV, v.voiceURI); } catch (e) {} renderChat(); toast('Đã chọn giọng ' + voiceLabel(v).name + ' cho Christine.'); }
-      return true;
-    }
     case 'c-key-del': if (confirm('Xóa khóa Gemini khỏi app?')){ setPrefs({gk: ''}); cv.keyMsg = ''; renderChat(); } return true;
     case 'c-clear':
       if (confirm('Xóa toàn bộ cuộc trò chuyện với Christine trên mọi máy? Không khôi phục được.')){
