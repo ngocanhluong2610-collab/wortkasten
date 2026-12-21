@@ -1,0 +1,17 @@
+Christine's backup voice (Wortkasten) is made on the device with these free, open-source parts:
+
+1. ONNX Runtime Web 1.31.1 (ort.wasm.min.js, ort-wasm-core.js = ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm)
+   Copyright (c) Microsoft Corporation. MIT License.
+   Source and full license: https://github.com/microsoft/onnxruntime/blob/main/LICENSE
+
+2. piper-phonemize, WebAssembly build @diffusionstudio/piper-wasm 1.0.0 (piper_phonemize.js, piper_phonemize.wasm)
+   MIT License. Source: https://github.com/diffusion-studio/piper-wasm and https://github.com/rhasspy/piper-phonemize
+
+3. eSpeak NG pronunciation data (inside piper_phonemize.data)
+   GNU General Public License v3.0 or later.
+   Source code: https://github.com/rhasspy/espeak-ng (fork of https://github.com/espeak-ng/espeak-ng)
+   Full license text: https://www.gnu.org/licenses/gpl-3.0.txt
+
+4. Piper voice de_DE-ramona-low (ramona.onnx.1-3 = one model split in three parts, ramona.json)
+   From https://huggingface.co/rhasspy/piper-voices (de/de_DE/ramona/low), trained from scratch by the Piper project.
+   Training data: M-AILABS Speech Dataset, license at https://www.caito.de/2019/01/03/the-m-ailabs-speech-dataset/
