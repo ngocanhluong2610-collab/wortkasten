@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-7504b0d2d62b">
+<meta name="wk-version" content="wk-c814c6312f47">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Há»c tá»« vá»±ng tiáº¿ng Äá»©c A1, A2, B1: tháº» láº­t, Ä‘áº·t cÃ¢u, phÃ¡t Ã¢m tiáº¿ng Äá»©c. DÃ¹ng Ä‘Æ°á»£c cáº£ khi khÃ´ng cÃ³ máº¡ng.">
@@ -4784,7 +4784,7 @@ die Gewerkschaft, -en|công đoàn, nghiệp đoàn, tổ chức công đoàn
 in Rente gehen|nghỉ hưu, về hưu, hưu trí, về nghỉ hưu
 das Interesse, Interessen|sự quan tâm, quan tâm, hứng thú, sở thích, lợi ích, quyền lợi
 die Kündigung, -en|sự cho nghỉ việc, thông báo chấm dứt hợp đồng, thông báo nghỉ việc, chấm dứt hợp đồng, quyết định thôi việc, sa thải
-ohne|không có, không, thiếu, mà không
+ohne|không có, thiếu, mà không, không cần
 das Recht, -e|quyền, quyền lợi, quyền hạn, quyền hợp pháp
 der Rentner, - / die Rentnerin, -nen|người về hưu, người nghỉ hưu, người hưu trí, cụ hưu
 der Schutz (Sg.)|sự bảo vệ, bảo vệ, sự che chở, che chở, bảo hộ, phòng hộ
@@ -10602,7 +10602,9 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = fals
    - a word typed without tone marks matches with or without marks (tre = trẻ);
      a word typed with marks must have the same marks (bà is not ba), wherever the mark sits (hoà = hòa);
    - one leading classifier in the learner's answer may be left out or added (cái bàn = bàn);
-   - besides the answer only small filler words may be there (là, rồi, nhé…), so "tàu điện ngầm" is not "tàu điện". */
+   - the answer must split, left to right, into whole pieces: whole meanings or synonyms, whole bracket notes of the
+     entry ("nam/nữ" also as "nam", "nữ"), or small filler words (và, hoặc, là…), with at least one meaning.
+     So "nhìn, xem" and "học sinh (nam/nữ)" are right, but "tàu điện" is not "tàu điện ngầm" and "không sai" is not "sai". */
 const SYN = {};
 SYN_TXT.trim().split('\n').forEach(line => { const i = line.indexOf('|'); if (i > 0) SYN[line.slice(0, i).trim()] = line.slice(i + 1).trim(); });
 const VI_TONE = /[\u0300\u0301\u0303\u0309\u0323]/g;
@@ -10610,7 +10612,9 @@ const viKey = x => { const d = x.normalize('NFD'); return d.replace(VI_TONE, '')
 const viTok = s => String(s).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
 const tokEq = (x, a) => fold(x) === x ? x === fold(a) : viKey(x) === viKey(a);
 const VI_CL = ['cái', 'chiếc', 'cuốn', 'quyển', 'bức', 'tờ', 'ngôi', 'căn', 'đứa', 'sự', 'cuộc', 'món', 'quả', 'trái', 'tấm', 'viên', 'lời', 'niềm', 'ngọn', 'con', 'cơn', 'điếu'];
-const VI_FILL = ['la', 'ra', 'di', 'lai', 'roi', 'duoc', 'nhe', 'a'];
+/* small words allowed between answers; typed without tone marks they still count (va = và), with other marks not (vá) */
+const VI_FILL = ['là', 'ra', 'đi', 'lại', 'rồi', 'được', 'nhé', 'à', 'hoặc', 'và', 'hay', 'cũng'];
+const isFill = t => VI_FILL.some(f => tokEq(t, f));
 function inputForms(s){
   const t = viTok(s);
   if (t.length > 1 && VI_CL.some(c => tokEq(t[0], c)) && !/^(con (gai|trai|cai)|trai cay)$/.test(fold(t[0] + ' ' + t[1]))) return [t, t.slice(1)];
@@ -10633,27 +10637,46 @@ function meaningGroups(w){
   }
   return groups;
 }
-/* the answer a inside the learner's words inp, with only filler words around it */
-function fits(inp, a){
-  for (let i = 0; i + a.length <= inp.length; i++){
-    if (a.every((t, j) => tokEq(inp[i + j], t)) && inp.every((t, k) => (k >= i && k < i + a.length) || VI_FILL.includes(fold(t)))) return true;
+/* the entry's bracket notes ("nam/nữ", "thân mật"), whole and split at / , ; */
+function notePieces(w){
+  const out = [];
+  (w.vi.match(/\(([^)]*)\)/g) || []).forEach(m => {
+    const inner = m.slice(1, -1);
+    if (/^nghĩa khác:/i.test(inner)) return;
+    out.push(viTok(inner));
+    inner.split(/[\/,;]/).forEach(x => out.push(viTok(x)));
+  });
+  return out.filter(x => x.length);
+}
+/* can the learner's words inp be cut, left to right, into answers, notes and fillers, with at least one answer? */
+function covers(inp, answers, notes){
+  const n = inp.length, dp = new Array(n + 1).fill(0); dp[0] = 1;   /* 0 = not reachable, 1 = reachable, 2 = reachable with an answer */
+  const at = (a, i) => i + a.length <= n && a.every((t, j) => tokEq(inp[i + j], t));
+  for (let i = 0; i < n; i++){
+    const s = dp[i]; if (!s) continue;
+    answers.forEach(a => { if (at(a, i)) dp[i + a.length] = 2; });
+    notes.forEach(a => { if (at(a, i) && dp[i + a.length] < s) dp[i + a.length] = s; });
+    if (isFill(inp[i]) && dp[i + 1] < s) dp[i + 1] = s;
   }
-  return false;
+  return dp[n] === 2;
 }
 /* "ti vi" = "tivi", "sô cô la" = "socola" (spacing only) */
 const sameJoined = (inp, a) => inp.length !== a.length && fold(inp.join('')) === fold(a.join('')) && (inp.every(t => fold(t) === t) || inp.join('') === a.join(''));
 function checkMeaning(input, w){
   if (!fold(input)) return null;
+  /* written exactly as in the word list (any letter case, brackets, spacing) */
+  const inT = viTok(input), docT = viTok(w.vi);
+  if (inT.length === docT.length && inT.every((t, i) => tokEq(t, docT[i]))) return true;
   const groups = meaningGroups(w);
-  if (groups.length === 1) return inputForms(input).some(inp => groups[0].some(a => fits(inp, a) || sameJoined(inp, a)));
-  /* several meanings (der Apfel / die Birne): each one, in order, on its own part of the answer */
+  if (groups.length === 1){ const notes = notePieces(w); return inputForms(input).some(inp => covers(inp, groups[0], notes) || groups[0].some(a => sameJoined(inp, a))); }
+  /* several meanings (der Apfel / die Birne): each one, in order; two meanings may share one word (cháu = cháu trai / cháu gái) */
   const all = viTok(input);
   let pos = 0;
   return groups.every(g => {
-    let end = -1;
-    g.forEach(a => { for (let i = pos; i + a.length <= all.length; i++) if (a.every((t, j) => tokEq(all[i + j], t))){ if (end < 0 || i + a.length < end) end = i + a.length; break; } });
+    let end = -1, start = -1;
+    g.forEach(a => { for (let i = pos; i + a.length <= all.length; i++) if (a.every((t, j) => tokEq(all[i + j], t))){ if (end < 0 || i + a.length < end){ end = i + a.length; start = i; } break; } });
     if (end < 0) return false;
-    pos = end; return true;
+    pos = start; return true;
   });
 }
 /* ---------- German word check (meaning -> write the German word) ----------
