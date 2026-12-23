@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-7b9b9d7f2b4f">
+<meta name="wk-version" content="wk-bd2d35c9e133">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -35,9 +35,9 @@
 <body>
 <style>
 :root{
-  /* Layout: one airy column (max 520px), bottom tab bar; black and white, yellow only for the little box and finished lessons */
+  /* Layout: one airy column (max 520px), bottom tab bar; black and white, yellow only for the little box, green for what is learned */
   --bg:#FFFFFF; --card:#FFFFFF; --ink:#111111; --muted:#5C5C5C; --line:#E2E2E2; --soft:#F1F1F1;
-  --accent:#111111; --accent-soft:#EFEFEF; --on-accent:#FFFFFF; --edge:#777777; --gold:#FFC928;
+  --accent:#111111; --accent-soft:#EFEFEF; --on-accent:#FFFFFF; --edge:#777777; --done:#2BB673;
   --limb:#111111; --inbox:#111111; --ground:#E6E6E6;
   --ok:#177048; --ok-soft:#E4F4EC; --bad:#B53030; --bad-soft:#FBEAEA; --warn:#8A5410;
   --bar:rgba(255,255,255,.96);
@@ -468,7 +468,7 @@ button.c-lvl{display:inline-flex;align-items:center;gap:3px}
 .brand,.group-t,.face-label,.ans-label,.note-t,.t-who{letter-spacing:0;text-transform:none;font-size:13px;font-weight:700}
 .ls-t,.run-title b,.setting b,.vde,.chip b{font-weight:700}
 .bar{height:9px}.bar.wide,.prog{height:10px}.prog{background:var(--soft);margin-top:-4px}
-.ls-p.full{color:var(--ink);font-weight:600}.ls-p.full .bar i{background:var(--gold)}
+.ls-p.full{color:var(--ok);font-weight:600}.bar i,.ls-p.full .bar i{background:var(--done)}
 .seg{padding:4px;border-radius:16px}.seg button{border-radius:12px;font-weight:700}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
 .btn{border-radius:18px;font-weight:700;transition:transform .08s}
@@ -10759,7 +10759,7 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = fals
      entry ("nam/nữ" also as "nam", "nữ"), or small filler words (và, hoặc, là…), with at least one meaning.
      So "nhìn, xem" and "học sinh (nam/nữ)" are right, but "tàu điện" is not "tàu điện ngầm" and "không sai" is not "sai". */
 /* shown at the bottom of Tiến độ, so the learner can tell whether the phone has the newest version */
-const APP_REV = '23.12 · bản 4';
+const APP_REV = '23.12 · bản 5';
 const SYN = {};
 SYN_TXT.trim().split('\n').forEach(line => { const i = line.indexOf('|'); if (i > 0) SYN[line.slice(0, i).trim()] = line.slice(i + 1).trim(); });
 const VI_TONE = /[\u0300\u0301\u0303\u0309\u0323]/g;
