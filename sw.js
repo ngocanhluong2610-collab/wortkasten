@@ -1,9 +1,9 @@
 /* Wortkasten offline cache. VERSION changes with every new upload; FILES lists every file with the start of its SHA-256.
    A file is taken from the previous offline copy when its hash is unchanged, otherwise downloaded past every cache and
    checked; if any file does not match yet (upload still running), installing fails and is tried again on the next start. */
-const VERSION = 'wk-e96b98041cfa';
+const VERSION = 'wk-7b9b9d7f2b4f';
 const FILES = [
-  ['./', '20a05c512e38877d'],
+  ['./', '104471e962efd5c6'],
   ['manifest.webmanifest', 'b9bc35ffb59650a8'],
   ['icons/icon-180.png', 'c1c1aa03b1a52ef6'],
   ['icons/icon-192.png', 'efd4a47509d59f6f'],
@@ -19,30 +19,13 @@ const FILES = [
   ['fonts/bvp-600-vietnamese.woff2', '97658c6f9a384f29'],
   ['fonts/bvp-700-latin.woff2', 'a193dd87699bd2e1'],
   ['fonts/bvp-700-latin-ext.woff2', '33d57e5bd840b039'],
-  ['fonts/bvp-700-vietnamese.woff2', '4f58af2d1c3e28a9'],
-  ['vendor/pdfjs/pdf.min.js', '5b5799e6f8c68066'],
-  ['vendor/pdfjs/pdf.worker.min.js', 'feabdf309770ed24'],
-  ['pdf/tu-vung-a1-1.pdf', 'dd0f5d4e28269cc3'],
-  ['pdf/tu-vung-a1-2.pdf', 'da48bfa92ecc4777'],
-  ['audio/kurs.json?v=5', '0e42b57f98bc4467'],
-  ['audio/l1.json?v=5', '8a40ea4d1febb697'],
-  ['audio/l10.json?v=5', 'e6a69ef00a826646'],
-  ['audio/l11.json?v=5', '5b5445a7b0246389'],
-  ['audio/l12.json?v=5', '3668ba7f0b84bf3c'],
-  ['audio/l13.json?v=5', '990cd959f8e6a70f'],
-  ['audio/l14.json?v=5', '2763f7213243d30e'],
-  ['audio/l2.json?v=5', '935aaf47c74e9963'],
-  ['audio/l3.json?v=5', '285f0e678329d49a'],
-  ['audio/l4.json?v=5', 'd26a5a885f03036a'],
-  ['audio/l5.json?v=5', '887322ff256fc7d8'],
-  ['audio/l6.json?v=5', '86dd41e1b63237e4'],
-  ['audio/l7.json?v=5', '2efc564f73f914bb'],
-  ['audio/l8.json?v=5', '9e109aea8ada39e6'],
-  ['audio/l9.json?v=5', '66de24bf1547c421']
+  ['fonts/bvp-700-vietnamese.woff2', '4f58af2d1c3e28a9']
 ];
-/* A2/B1 audio and PDFs: saved in their own cache the first time a lesson or file is opened with internet,
+/* Audio, PDFs and voice files: saved in their own cache the first time they are opened with internet,
    then they work offline. Kept across updates while the file's hash is the same. */
 const MEDIA = new Map([
+  ['pdf/tu-vung-a1-1.pdf', 'dd0f5d4e28269cc3'],
+  ['pdf/tu-vung-a1-2.pdf', 'da48bfa92ecc4777'],
   ['pdf/tu-vung-a2-1.pdf', 'e71f792395da5712'],
   ['pdf/tu-vung-a2-2.pdf', '0354f06189717093'],
   ['pdf/tu-vung-b1-1.pdf', 'c80e76f4841927cd'],
@@ -75,6 +58,21 @@ const MEDIA = new Map([
   ['audio/b6l14.json?v=5', 'cf534364702c61d1'],
   ['audio/b6l8.json?v=5', '14f0935c25463cdc'],
   ['audio/b6l9.json?v=5', '3086f920ee83314a'],
+  ['audio/kurs.json?v=5', '0e42b57f98bc4467'],
+  ['audio/l1.json?v=5', '8a40ea4d1febb697'],
+  ['audio/l10.json?v=5', 'e6a69ef00a826646'],
+  ['audio/l11.json?v=5', '5b5445a7b0246389'],
+  ['audio/l12.json?v=5', '3668ba7f0b84bf3c'],
+  ['audio/l13.json?v=5', '990cd959f8e6a70f'],
+  ['audio/l14.json?v=5', '2763f7213243d30e'],
+  ['audio/l2.json?v=5', '935aaf47c74e9963'],
+  ['audio/l3.json?v=5', '285f0e678329d49a'],
+  ['audio/l4.json?v=5', 'd26a5a885f03036a'],
+  ['audio/l5.json?v=5', '887322ff256fc7d8'],
+  ['audio/l6.json?v=5', '86dd41e1b63237e4'],
+  ['audio/l7.json?v=5', '2efc564f73f914bb'],
+  ['audio/l8.json?v=5', '9e109aea8ada39e6'],
+  ['audio/l9.json?v=5', '66de24bf1547c421'],
   ['tts/LICENSES.txt', 'a05c40de5f192b6c'],
   ['tts/ort.wasm.min.js', 'b8a78c408c40da65'],
   ['tts/ort-wasm-core.js', '30ed0b5cd1182ede'],
@@ -91,14 +89,66 @@ const MEDIA = new Map([
   ['tts/ramona.onnx.4', 'ea528e2f34c73d92'],
   ['tts/ramona.onnx.5', '5fb53e740bfd6b57'],
   ['tts/ramona.onnx.6', '8ac6fbdf8bae7736'],
-  ['tts/ramona.onnx.7', 'a12a6871071a1c31']
+  ['tts/ramona.onnx.7', 'a12a6871071a1c31'],
+  ['vendor/pdfjs/pdf.min.js', '5b5799e6f8c68066'],
+  ['vendor/pdfjs/pdf.worker.min.js', 'feabdf309770ed24']
 ]);
+/* saved one by one after each start, without waiting to be opened */
+const WARM = [
+  'pdf/tu-vung-a1-1.pdf',
+  'pdf/tu-vung-a1-2.pdf',
+  'audio/kurs.json?v=5',
+  'audio/l1.json?v=5',
+  'audio/l10.json?v=5',
+  'audio/l11.json?v=5',
+  'audio/l12.json?v=5',
+  'audio/l13.json?v=5',
+  'audio/l14.json?v=5',
+  'audio/l2.json?v=5',
+  'audio/l3.json?v=5',
+  'audio/l4.json?v=5',
+  'audio/l5.json?v=5',
+  'audio/l6.json?v=5',
+  'audio/l7.json?v=5',
+  'audio/l8.json?v=5',
+  'audio/l9.json?v=5',
+  'vendor/pdfjs/pdf.min.js',
+  'vendor/pdfjs/pdf.worker.min.js'
+];
 const MEDIA_CACHE = 'wkx-media';
+const keyOf = path => path + (path.indexOf('?') < 0 ? '?' : '&') + 'h=' + MEDIA.get(path);
+/* saves the next missing WARM file; the page asks again until none is left. Then the older offline copies can go. */
+async function warmOne(){
+  const c = await caches.open(MEDIA_CACHE), miss = [];
+  for (const p of WARM) if (!(await c.match(keyOf(p)))) miss.push(p);
+  let net = false;
+  if (miss.length){
+    const old = await fromOld(miss[0], MEDIA.get(miss[0]));
+    if (old) await c.put(keyOf(miss[0]), old);
+    else { net = true; await media(miss[0]); }
+    if (!(await c.match(keyOf(miss[0])))) return {stop: true, net};
+  }
+  const left = Math.max(0, miss.length - 1);
+  if (!left){
+    /* list first, then look: a newer version that is installing or waiting must keep its files */
+    const keys = await caches.keys(), g = self.registration;
+    if (!g.installing && !g.waiting) await Promise.all(keys.filter(k => k.startsWith('wk-') && k !== VERSION).map(k => caches.delete(k)));
+  }
+  return {left, net};
+}
+let job = null;
+const warmOnce = () => job || (job = warmOne().finally(() => { job = null; }));
+self.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'wk-warm') return;
+  e.waitUntil(warmOnce().catch(() => ({stop: true})).then(r => e.source && e.source.postMessage(Object.assign({type: 'wk-warmed'}, r))));
+});
 async function media(path){
   const hash = MEDIA.get(path), key = path + (path.indexOf('?') < 0 ? '?' : '&') + 'h=' + hash;
   const c = await caches.open(MEDIA_CACHE);
   const hit = await c.match(key);
   if (hit) return hit;
+  const old = await fromOld(path, hash);
+  if (old) return old;
   const r = await fetch(path, {cache: 'no-store'});
   if (!r.ok) return r;
   const buf = await r.arrayBuffer();
@@ -116,9 +166,10 @@ async function fromOld(path, hash){
     if (!k.startsWith('wk-') || k === VERSION) continue;
     const c = await caches.open(k), meta = await c.match('wk-hashes');
     if (!meta) continue;
-    const known = await meta.json();
-    if (known[path] !== hash) continue;
-    const r = await c.match(path);
+    const known = await meta.json(), bare = path.split('?')[0];
+    const name = Object.keys(known).find(n => n.split('?')[0] === bare && known[n] === hash);
+    if (!name) continue;
+    const r = await c.match(name);
     if (r) return r;
   }
   return null;
@@ -142,9 +193,7 @@ self.addEventListener('install', e => {
   })());
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('wk-') && k !== VERSION).map(k => caches.delete(k))))
-    .then(() => self.clients.claim())
+  e.waitUntil(self.clients.claim()
     .then(() => self.clients.matchAll({type: 'window'}))
     .then(cs => cs.forEach(c => c.postMessage({type: 'wk-ready', version: VERSION}))));
 });

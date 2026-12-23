@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="wk-version" content="wk-e96b98041cfa">
+<meta name="wk-version" content="wk-7b9b9d7f2b4f">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wortkasten</title>
 <meta name="description" content="Học từ vựng tiếng Đức A1, A2, B1: thẻ lật, đặt câu, phát âm tiếng Đức. Dùng được cả khi không có mạng.">
@@ -10759,7 +10759,7 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = fals
      entry ("nam/nữ" also as "nam", "nữ"), or small filler words (và, hoặc, là…), with at least one meaning.
      So "nhìn, xem" and "học sinh (nam/nữ)" are right, but "tàu điện" is not "tàu điện ngầm" and "không sai" is not "sai". */
 /* shown at the bottom of Tiến độ, so the learner can tell whether the phone has the newest version */
-const APP_REV = '23.12 · bản 3';
+const APP_REV = '23.12 · bản 4';
 const SYN = {};
 SYN_TXT.trim().split('\n').forEach(line => { const i = line.indexOf('|'); if (i > 0) SYN[line.slice(0, i).trim()] = line.slice(i + 1).trim(); });
 const VI_TONE = /[\u0300\u0301\u0303\u0309\u0323]/g;
@@ -14103,6 +14103,7 @@ Sb.probe();
     if (d.type !== 'wk-ready') return;
     var seen = null; try { seen = localStorage.getItem(KEY); } catch (x) {}
     try { localStorage.setItem(KEY, d.version); } catch (x) {}
+    warm();
     if (seen === d.version) return;
     if (hadController || seen){
       /* the new version is ready: switch to it by itself, never in the middle of typing */
@@ -14111,7 +14112,24 @@ Sb.probe();
       if (!busy()) setTimeout(go, 400);
       else { document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && !busy()) go(); }); setInterval(function(){ if (!busy()) go(); }, 20000); }
     }
-    else if (ios && !standalone) say('Đã tải xong. Để học như một app, kể cả khi không có mạng: bấm nút Chia sẻ → Thêm vào MH chính, rồi mở app từ màn hình chính một lần khi có mạng.');
+  });
+  /* the app itself updates first (small and quick); the A1 voice files follow one at a time, so an interrupted download goes on where it stopped */
+  var FULL = 'wortkasten:offline-full', warming = false, net = false;
+  function warm(){
+    var c = navigator.serviceWorker.controller;
+    if (!c || warming) return;
+    warming = true; c.postMessage({type: 'wk-warm'});
+  }
+  navigator.serviceWorker.addEventListener('controllerchange', function(){ warming = false; warm(); });
+  navigator.serviceWorker.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d.type !== 'wk-warmed') return;
+    warming = false; net = net || !!d.net;
+    if (d.stop) return;
+    if (d.left){ warm(); return; }
+    var full = null; try { full = localStorage.getItem(FULL); localStorage.setItem(FULL, '1'); } catch (x) {}
+    if (full || !net) return;
+    if (ios && !standalone) say('Đã tải xong. Để học như một app, kể cả khi không có mạng: bấm nút Chia sẻ → Thêm vào MH chính, rồi mở app từ màn hình chính một lần khi có mạng.');
     else say('Đã tải xong. Từ giờ app dùng được cả khi không có mạng.');
   });
   /* look for a new upload each time the app opens or comes back to the screen */
@@ -14119,7 +14137,9 @@ Sb.probe();
     navigator.serviceWorker.register('sw.js').then(function(reg){
       var check = function(){ try { reg.update().catch(function(){}); } catch (x) {} };
       check();
-      document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') check(); });
+      setTimeout(warm, 3000);
+      /* the phone may have stopped a download while the app was in the background */
+      document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible'){ check(); warming = false; warm(); } });
     }).catch(function(){});
   });
 })();
