@@ -1,10 +1,10 @@
 /* Wortkasten offline cache. VERSION changes with every new upload; FILES lists every file with the start of its SHA-256.
    A file is taken from the previous offline copy when its hash is unchanged, otherwise downloaded past every cache and
    checked; if any file does not match yet (upload still running), installing fails and is tried again on the next start. */
-const VERSION = 'wk-dbf53ca599b2';
+const VERSION = 'wk-bd23846f4a57';
 const FILES = [
-  ['./', '928ec1ce1cab8e1f'],
-  ['manifest.webmanifest', 'b9bc35ffb59650a8'],
+  ['./', '2522659040d7ae9e'],
+  ['manifest.webmanifest', 'a28d143d2fdd1c8b'],
   ['icons/icon-180.png', 'c1c1aa03b1a52ef6'],
   ['icons/icon-192.png', 'efd4a47509d59f6f'],
   ['icons/icon-512.png', '609ef5a0940407c8'],
