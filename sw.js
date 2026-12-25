@@ -1,13 +1,13 @@
 /* Wortkasten offline cache. VERSION changes with every new upload; FILES lists every file with the start of its SHA-256.
    A file is taken from the previous offline copy when its hash is unchanged, otherwise downloaded past every cache and
    checked; if any file does not match yet (upload still running), installing fails and is tried again on the next start. */
-const VERSION = 'wk-bd23846f4a57';
+const VERSION = 'wk-e6f8d6fc467a';
 const FILES = [
-  ['./', '2522659040d7ae9e'],
-  ['manifest.webmanifest', 'a28d143d2fdd1c8b'],
-  ['icons/icon-180.png', 'c1c1aa03b1a52ef6'],
-  ['icons/icon-192.png', 'efd4a47509d59f6f'],
-  ['icons/icon-512.png', '609ef5a0940407c8'],
+  ['./', 'd8bc9e18c635cd21'],
+  ['manifest.webmanifest', 'f9ca454cc8770a81'],
+  ['icons/icon-180.png', 'd574b96888ab03fc'],
+  ['icons/icon-192.png', 'c6d153c64794a598'],
+  ['icons/icon-512.png', 'de87b5ade313b0a0'],
   ['fonts/bvp-400-latin.woff2', '03d1b589cff172e1'],
   ['fonts/bvp-400-latin-ext.woff2', 'f7a2811e471c2973'],
   ['fonts/bvp-400-vietnamese.woff2', 'dc085e2fba3414e5'],
